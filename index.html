@@ -163,6 +163,43 @@ async function start(){
  const repo=button("Repositorio de fichas",async()=>{
   const b=panel("Repositorio de fichas");b.append(button("Cerrar",close));
   try{const data=await records();if(!Object.keys(data).length)b.append(tag("p","","Sin fichas registradas."));
+if (Object.keys(data).length) {
+  b.append(button("Descargar CSV", () => {
+    const columnas = [...labels, "Origen"];
+
+    function celda(valor) {
+      let texto = typeof valor === "boolean"
+        ? (valor ? "Sí" : "No")
+        : String(valor ?? "");
+
+      // Trata como texto las celdas que Excel podría interpretar como fórmulas.
+      if (/^\s*[=+@-]/.test(texto) && !/^-?\d+(?:[.,]\d+)?$/.test(texto)) {
+        texto = "'" + texto;
+      }
+      return '"' + texto.replace(/"/g, '""') + '"';
+    }
+
+    const filas = Object.values(data).map(ficha => [
+      ...labels.map(campo => ficha[campo]),
+      ficha.origen === "manual" ? "Manual" : "Programada"
+    ]);
+
+    const csv = [columnas, ...filas]
+      .map(fila => fila.map(celda).join(";"))
+      .join("\r\n");
+
+    const url = URL.createObjectURL(
+      new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" })
+    );
+    const enlace = document.createElement("a");
+    enlace.href = url;
+    enlace.download = "inspecciones_PREC_" + today() + ".csv";
+    document.body.append(enlace);
+    enlace.click();
+    enlace.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }, "primary"));
+}     
    for(const [id,r] of Object.entries(data).sort()){const item=tag("details");item.append(tag("summary","",r.Fecha+" · "+r.Hora+" · "+r.Edificio+(r.origen==="manual"?" · Inspección manual":" · Ficha "+id.split("/").pop())));for(const k of labels)item.append(tag("p","",k+": "+(r[k]??"")));b.append(item)}
    for(const list of Object.values(state.records||{}))for(const r of list)b.append(tag("p","", "Registro anterior · "+Object.values(r).join(" · ")));
   }catch(e){b.append(tag("p","",e.message))}
