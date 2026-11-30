@@ -1,0 +1,1380 @@
+<!doctype html>
+<html lang="es-419" style="color-scheme: light; --safe-area-inset-top: 0px; --safe-area-inset-bottom: 0px; --safe-area-inset-left: 0px; --safe-area-inset-right: 0px; --corner-shape: round; --control-spacing: 12px; --cursor-interaction: pointer; --font-mono: ui-monospace, SFMono-Regular, &quot;SF Mono&quot;, menlo, consolas, &quot;Liberation Mono&quot;, monospace; --font-sans: -apple-system-body, ui-sans-serif, -apple-system, system-ui, &quot;Segoe UI&quot;, Helvetica, &quot;Apple Color Emoji&quot;, Arial, sans-serif, &quot;Segoe UI Emoji&quot;, &quot;Segoe UI Symbol&quot;; --font-size-base: 16px; --font-weight-normal: 400; --radius: 8px; --radius-2xl: 16px; --radius-lg: 8px; --radius-md: 6px; --radius-sm: 4px; --visualize-paint-gutter: 5px;" class="transparentSkybridgeBackground desktopSkybridge light" data-theme="light" data-site="prec"><head><style>@layer sandbox-defaults{html,body,#root{margin:0;padding:0}}</style><script>globalThis.__codexVisualizationInitialGlobals={"statePersistence":"none","stateModelContext":"none","visualizationStyleVariables":{"--accent":"rgb(253, 237, 244)","--accent-foreground":"rgb(207, 97, 148)","--background":"rgb(252, 252, 252)","--border":"rgba(0, 0, 0, 0.1)","--border-strong":"rgba(0, 0, 0, 0.15)","--card":"color-mix(in oklab, rgb(13, 13, 13) 5%, transparent)","--card-foreground":"rgb(13, 13, 13)","--corner-shape":"round","--control-spacing":"12px","--cursor-interaction":"pointer","--destructive":"rgb(146, 59, 15)","--font-mono":"ui-monospace, SFMono-Regular, \"SF Mono\", menlo, consolas, \"Liberation Mono\", monospace","--font-sans":"-apple-system-body, ui-sans-serif, -apple-system, system-ui, \"Segoe UI\", Helvetica, \"Apple Color Emoji\", Arial, sans-serif, \"Segoe UI Emoji\", \"Segoe UI Symbol\"","--font-size-base":"16px","--font-weight-normal":"400","--foreground":"rgb(13, 13, 13)","--input":"rgba(0, 0, 0, 0.15)","--muted":"color-mix(in srgb, rgb(13, 13, 13) 10%, transparent)","--muted-foreground":"rgb(143, 143, 143)","--popover":"rgb(255, 255, 255)","--popover-foreground":"rgb(13, 13, 13)","--primary":"rgb(207, 97, 148)","--primary-foreground":"rgb(255, 255, 255)","--radius":"8px","--radius-2xl":"16px","--radius-lg":"8px","--radius-md":"6px","--radius-sm":"4px","--ring":"rgb(135, 62, 96)","--secondary":"rgb(243, 243, 243)","--secondary-foreground":"rgb(13, 13, 13)","--blue":"rgb(2, 133, 255)","--orange":"rgb(251, 106, 34)","--green":"rgb(4, 184, 76)","--red":"rgb(250, 66, 62)","--purple":"rgb(146, 79, 247)","--yellow":"rgb(255, 195, 0)","--visualize-paint-gutter":"5px","--viz-series-1":"#4d8dfa","--viz-series-2":"#f2893e","--viz-series-3":"#5fc978","--viz-series-4":"rgb(207, 97, 148)","--viz-series-5":"#9a7aea","--viz-series-6":"#3eb9b0"},"visualizationTheme":"light"};</script>
+<style id="codex-visualization-host-theme" data-visualization-theme="light">
+:root {}
+</style>
+<script>
+(() => {
+  // Host colors are defaults; later authored styles can give the same names
+  // their own meaning (for example, --muted as a chart's label color).
+  const hostStyles = document.getElementById("codex-visualization-host-theme");
+  const hostStyle = hostStyles.sheet.cssRules[0].style;
+  // Typography, geometry and interaction cursors still follow the host.
+  const styleForProperty = (property) =>
+    /^--(?:font-|radius|corner-shape$|control-spacing$|cursor-interaction$|icon-size$|page-content-inline-inset$|page-header-clearance$|visualize-paint-gutter$)/.test(property)
+      ? document.documentElement.style
+      : hostStyle;
+  const initialGlobals =
+    globalThis.__codexVisualizationInitialGlobals ?? globalThis.openai;
+  delete globalThis.__codexVisualizationInitialGlobals;
+  if (initialGlobals?.statePersistence != null) {
+    globalThis.openai ??= {};
+    globalThis.openai.statePersistence = initialGlobals.statePersistence;
+    globalThis.openai.stateModelContext = initialGlobals.stateModelContext ?? "none";
+  }
+  if (!true) {
+    return;
+  }
+  let appliedProperties = [];
+  const applyHostStyleVariables = (styleVariables) => {
+    if (styleVariables == null || typeof styleVariables !== "object") {
+      return;
+    }
+    document.documentElement.toggleAttribute(
+      "data-visualize-page-inline-inset", typeof styleVariables["--page-content-inline-inset"] === "string",
+    );
+    document.documentElement.toggleAttribute(
+      "data-visualize-page-header", typeof styleVariables["--page-header-clearance"] === "string",
+    );
+    document.documentElement.toggleAttribute(
+      "data-visualize-live", typeof styleVariables["--font-line-height-base"] === "string",
+    );
+    for (const property of appliedProperties) {
+      styleForProperty(property).removeProperty(property);
+    }
+    appliedProperties = [];
+    for (const [property, value] of Object.entries(styleVariables)) {
+      if (property.startsWith("--") && typeof value === "string") {
+        styleForProperty(property).setProperty(property, value);
+        appliedProperties.push(property);
+      }
+    }
+  };
+
+  const syncHostStyles = (globals) => {
+    applyHostStyleVariables(globals?.visualizationStyleVariables);
+    if (globals?.visualizationTheme != null) {
+      hostStyles.dataset.visualizationTheme = globals.visualizationTheme;
+    }
+    const sandboxDocument = globalThis.frameElement?.ownerDocument;
+    if (sandboxDocument != null && globals?.visualizationTheme != null) {
+      let colorSchemeMeta = sandboxDocument.querySelector(
+        'meta[name="color-scheme"]',
+      );
+      if (colorSchemeMeta == null) {
+        colorSchemeMeta = sandboxDocument.createElement("meta");
+        colorSchemeMeta.name = "color-scheme";
+        sandboxDocument.head.appendChild(colorSchemeMeta);
+      }
+      colorSchemeMeta.content = globals.visualizationTheme;
+      sandboxDocument.documentElement.style.colorScheme =
+        globals.visualizationTheme;
+      // Paint the host surface behind transparent saved visualization documents.
+      sandboxDocument.documentElement.style.backgroundColor =
+        hostStyle.getPropertyValue("--background");
+    }
+  };
+
+  syncHostStyles(initialGlobals);
+  globalThis.addEventListener("openai:set_globals", (event) => {
+    syncHostStyles(event.detail?.globals);
+  });
+})();
+</script>
+
+
+<script>
+(() => {
+  const reportEnvironmentError = (value) => {
+    const error = value instanceof Error ? value : new Error(String(value));
+    void globalThis.openai
+      .callTool(
+        "__codex_inline_visualization_error__",
+        {
+          message: error.message,
+          name: error.name,
+          stack: error.stack,
+        },
+      )
+      .catch(() => {});
+  };
+  const scriptSourceForRepair = (source) => {
+    if (!source) { return ""; }
+    try {
+      const base = new globalThis.URL("https://visualization.invalid/");
+      const url = new globalThis.URL(source, base);
+      if (url.protocol !== "http:" && url.protocol !== "https:") {
+        return url.protocol;
+      }
+      url.username = "";
+      url.password = "";
+      url.search = "";
+      url.hash = "";
+      if (url.origin === base.origin && !source.startsWith("//")) {
+        return url.pathname;
+      }
+      return url.href;
+    } catch {
+      return "";
+    }
+  };
+
+  globalThis.addEventListener("error", (event) => {
+    if (event.target?.localName === "script") {
+      // A script's own onerror may render a fallback or load an alternative.
+      // Let that handler run; failures it throws still reach the global error path.
+      const handlesError = typeof event.target.onerror === "function";
+      globalThis.queueMicrotask(() => {
+        if (!handlesError && !event.defaultPrevented) {
+          const source = scriptSourceForRepair(
+            event.target.getAttribute("src")?.trim().slice(0, 2048),
+          );
+          const error = new Error(source
+            ? "Visualization script could not be loaded: " + source
+            : "Visualization script could not be loaded");
+          error.name = "VisualizationScriptLoadError";
+          reportEnvironmentError(error);
+        }
+      });
+    } else if (event.target === globalThis) {
+      // The browser defers resize notifications to another frame; no script threw.
+      if (event.error == null && (
+        event.message === "ResizeObserver loop completed with undelivered notifications." ||
+        event.message === "ResizeObserver loop limit exceeded"
+      )) {
+        return;
+      }
+      reportEnvironmentError(event.error ?? event.message);
+    }
+  }, true);
+  globalThis.addEventListener("unhandledrejection", (event) => {
+    reportEnvironmentError(event.reason);
+  });
+})();
+</script>
+<script id="codex-visualization-variants">
+(() => {
+  let previousSnapshot = "[]";
+  let roots = [];
+  const report = () => {
+    roots = Array.from(
+      document.querySelectorAll(".viz-carousel[data-active-variant]"),
+    ).slice(0, 32);
+    const selectedVariants = roots.flatMap((root, carousel) => {
+      const variant = root.dataset.activeVariant;
+      const label = root.getAttribute("aria-label")?.slice(0, 256);
+      return variant ? [{
+        carousel,
+        ...(label == null ? {} : { label }),
+        variant: variant.slice(0, 256),
+      }] : [];
+    });
+    const snapshot = JSON.stringify(selectedVariants);
+    if (snapshot !== previousSnapshot) {
+      previousSnapshot = snapshot;
+      void globalThis.openai.callTool("__codex_visualization_annotations__", {
+        type: "variants",
+        selectedVariants,
+      }).catch(() => {});
+    }
+  };
+  const observer = new MutationObserver((records) => {
+    if (records.some((record) => record.type === "attributes") || roots.some((root) => !root.isConnected)) {
+      report();
+    }
+  });
+  observer.observe(document, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["data-active-variant"],
+  });
+  report();
+  globalThis.addEventListener("pagehide", () => observer.disconnect(), { once: true });
+})();
+</script>
+<script>
+(() => {
+  const selectorInRoot = (target, root) => {
+    const parts = [];
+    for (let element = target; element != null && parts.length < 64; element = element.parentElement) {
+      const id = element.id && globalThis.CSS?.escape?.(element.id);
+      if (id && id.length <= 256) {
+        const selector = ["#" + id, ...parts].join(" > ");
+        const matches = root.querySelectorAll(selector);
+        if (matches.length === 1 && matches[0] === target) {
+          return selector;
+        }
+      }
+      let index = 1;
+      for (let sibling = element.previousElementSibling; sibling != null; sibling = sibling.previousElementSibling) {
+        if (sibling.localName === element.localName) { index += 1; }
+      }
+      const tag = globalThis.CSS?.escape?.(element.localName) ?? element.localName;
+      parts.unshift(tag + ":nth-of-type(" + index + ")");
+      if (parts.join(" > ").length > 1024) { return null; }
+      if (element.parentElement == null) {
+        const selector = parts.join(" > ");
+        const matches = root.querySelectorAll(selector);
+        return matches.length === 1 && matches[0] === target ? selector : null;
+      }
+    }
+    return null;
+  };
+  const describeTarget = (element) => {
+    if (element == null || !element.isConnected) { return undefined; }
+    const tagName = element.localName.toLowerCase();
+    if (!/^[a-z][a-z0-9-]{0,63}$/.test(tagName)) { return undefined; }
+    const parts = [];
+    let current = element;
+    for (let depth = 0; depth < 16; depth += 1) {
+      const root = current.getRootNode();
+      const selector = selectorInRoot(current, root);
+      if (selector == null) { return undefined; }
+      parts.unshift(selector);
+      if (root === document) {
+        const selector = parts.length === 1 ? parts[0] : "shadow:" + parts.join(">>>");
+        if (selector.length > 1024) { return undefined; }
+        const label = (element.getAttribute("aria-label") || element.getAttribute("title") || "")
+          .replace(/[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/gu, " ")
+          .replace(/\s+/g, " ").trim().slice(0, 160);
+        return { selector, tagName, ...(label ? { label } : {}) };
+      }
+      if (!(root instanceof ShadowRoot) || root.mode !== "open") { return undefined; }
+      current = root.host;
+    }
+    return undefined;
+  };
+  let previousSnapshot = JSON.stringify({ isHovering: false });
+  const reportHover = (event, isHovering, isTouch = false, target) => {
+    const report = isTouch
+      ? { isHovering: false, pointerType: "touch" }
+      : { isHovering, ...(isHovering && target != null ? { target } : {}) };
+    const snapshot = JSON.stringify(report);
+    if (snapshot === previousSnapshot) {
+      return;
+    }
+    previousSnapshot = snapshot;
+    void globalThis.openai
+      .callTool(
+        "__codex_inline_visualization_hover__",
+        { ...report, eventTime: globalThis.performance.timeOrigin + event.timeStamp },
+      )
+      .catch(() => {});
+  };
+
+  let hoveredElement;
+  let isTouchHover = false;
+  let latestHover = null;
+  let latestResetTime = 0;
+  const handlePointerHover = (event) => {
+    const isTouch = event.pointerType === "touch";
+    const element = isTouch ? undefined : event.composedPath().find((element) => element instanceof Element);
+    latestHover = { event, element, isTouch };
+    if (event.type === "pointermove" && element === hoveredElement && isTouch === isTouchHover) {
+      return;
+    }
+    hoveredElement = element;
+    isTouchHover = isTouch;
+    reportHover(event, !isTouch, isTouch, isTouch ? undefined : describeTarget(element));
+  };
+  const clearHover = (event) => {
+    hoveredElement = undefined;
+    isTouchHover = false;
+    latestHover = null;
+    reportHover(event, false);
+  };
+  globalThis.addEventListener("openai:set_globals", (event) => {
+    const resetTime = event.detail?.globals?.visualizationHoverReset;
+    if (typeof resetTime !== "number" || !Number.isFinite(resetTime) || resetTime <= latestResetTime) {
+      return;
+    }
+    latestResetTime = resetTime;
+    const latest = latestHover;
+    hoveredElement = undefined;
+    isTouchHover = false;
+    latestHover = null;
+    previousSnapshot = JSON.stringify({ isHovering: false });
+    // A host-observed exit can arrive after the pointer has already reentered.
+    if (latest != null && globalThis.performance.timeOrigin + latest.event.timeStamp > resetTime) {
+      latestHover = latest;
+      hoveredElement = latest.element;
+      isTouchHover = latest.isTouch;
+      reportHover(latest.event, !latest.isTouch, latest.isTouch,
+        latest.isTouch ? undefined : describeTarget(latest.element));
+    }
+  });
+  globalThis.addEventListener("pointerover", handlePointerHover, { capture: true });
+  // Moves between descendants in one shadow root do not emit pointerover outside
+  // that root. The identity guard avoids selector work while a target is unchanged.
+  globalThis.addEventListener("pointermove", handlePointerHover, { capture: true });
+  globalThis.addEventListener(
+    "pointerout",
+    (event) => {
+      if (event.pointerType !== "touch" && event.relatedTarget == null) {
+        clearHover(event);
+      }
+    },
+    { capture: true },
+  );
+  globalThis.addEventListener("pagehide", clearHover);
+})();
+</script>
+<script>
+(() => {
+  const report = (method) => {
+    void globalThis.openai.callTool("__codex_inline_visualization_input__", { method }).catch(() => {});
+  };
+  globalThis.addEventListener("pointerdown", () => report("pointer"), { capture: true });
+  globalThis.addEventListener("keydown", (event) => {
+    if (!event.isComposing && event.key !== "Shift" && !event.altKey && !event.ctrlKey && !event.metaKey) {
+      report(["Tab","ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(event.key) ? "keyboard-navigation" : "keyboard");
+    }
+  }, { capture: true });
+})();
+</script>
+<script>
+(() => {
+  const bubbledClicks = new WeakSet();
+  const interactiveSelector = [
+    "button", "input", "select", "textarea", "label", "summary", "a[href]",
+    "audio[controls]", "video[controls]", "[onclick]", "[data-visualization-interactive]",
+    '[contenteditable]:not([contenteditable="false"])',
+    ...[
+      "button", "checkbox", "combobox", "gridcell", "link", "listbox",
+      "menuitem", "menuitemcheckbox", "menuitemradio", "option", "radio",
+      "scrollbar", "searchbox", "slider", "spinbutton", "switch", "tab",
+      "textbox", "treeitem",
+    ].map((role) => '[role~="' + role + '"]'),
+  ].join(",");
+
+  globalThis.addEventListener("click", (event) => bubbledClicks.add(event));
+  globalThis.addEventListener("click", (event) => {
+    // Capture the path before a control can remove itself. Custom delegated
+    // controls can opt in with data-visualization-interactive.
+    const elements = event.composedPath().filter((target) => target instanceof Element);
+    const control = elements.find((element) => element.matches(interactiveSelector));
+    const widgetControl = event.isTrusted && control != null &&
+      !control.matches('img, [role~="img"]') &&
+      !elements.some((element) => element.matches('a[href], [role~="link"]'));
+    const isInteractiveTarget = control != null || elements.some((element) =>
+      element.hasAttribute("tabindex") && element.tabIndex >= 0) ||
+      (elements[0] != null && getComputedStyle(elements[0]).cursor === "pointer");
+    // Use a task, not a microtask: native dispatch can run microtasks between
+    // listeners. Propagation flags are reset when dispatch finishes:
+    // https://dom.spec.whatwg.org/#concept-event-dispatch
+    globalThis.setTimeout(() => {
+      void globalThis.openai.callTool("__codex_inline_visualization_click__", {
+        ...(widgetControl ? {widgetControl: true} : {}),
+        isInteractive: isInteractiveTarget || event.defaultPrevented ||
+          (event.bubbles && !bubbledClicks.has(event)),
+      }).catch(() => {});
+    }, 0);
+  }, { capture: true });
+})();
+</script>
+<script>
+(() => {
+  globalThis.addEventListener("keydown", (event) => {
+    if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey ||
+      event.shiftKey || !["ArrowLeft", "ArrowRight", "Escape"].includes(event.key)) {
+      return;
+    }
+    const target = event.composedPath().find((element) => element instanceof HTMLElement);
+    const editable = target?.closest("[contenteditable]");
+    const editing = target && (target.isContentEditable ||
+      (editable && editable.getAttribute("contenteditable") !== "false") ||
+      target.closest('input, textarea, select, [role="slider"], [role="spinbutton"], [role="combobox"], [role="listbox"], [role="grid"], [role="tree"], [role="tablist"], [role="menu"]'));
+    if (event.key !== "Escape" && editing) { return; }
+    // Let the widget handle the key before forwarding it across the sandbox.
+    globalThis.setTimeout(() => {
+      if (!event.defaultPrevented && globalThis.openai?.displayMode === "fullscreen") {
+        void globalThis.openai.callTool("__codex_inline_visualization_preview_key__", {
+          key: event.key,
+        }).catch(() => {});
+      }
+    }, 0);
+  });
+})();
+</script>
+
+
+
+
+
+
+
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESPOL · Visitas PREC</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#203046;background:white;font:16px/1.4 system-ui,Arial,sans-serif}
+header,main{padding:12px clamp(12px,3vw,40px)}header{border-top:4px solid #233363;border-bottom:1px solid #d4dde5;color:#233363;display:flex;align-items:center;gap:16px}header img{width:110px;height:48px;object-fit:contain}
+main{max-width:1480px;margin:auto}h1{font-size:clamp(1.4rem,3vw,2rem);margin:6px 0 14px}h2{font-size:1.1rem}
+button,select,input,textarea{font:inherit;color:inherit;border:1px solid #abbac8;border-radius:4px;background:white;padding:7px}button{cursor:pointer;min-height:42px}button:disabled{opacity:.45}
+.primary,button[aria-pressed=true]{background:#233363;color:white}.bar,.group{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.bar{justify-content:space-between}
+.scroll{overflow:auto;max-height:68vh;border:1px solid #d4dde5}#grid{display:grid}.month{grid-template-columns:repeat(7,minmax(0,1fr))}
+.head,.cell,.date,.blank,.time{border:0;border-bottom:1px solid #d4dde5;border-right:1px solid #d4dde5;border-radius:0}.head,.time{background:#f2f5f8;text-align:center;padding:6px;font-size:.82rem}.head{position:sticky;top:0;z-index:2;font-weight:650}
+.date{min-height:67px;display:flex;flex-direction:column;align-items:flex-start;gap:5px}.date small{font-size:.73rem;color:#345482}.blank{background:#f7f9fa}.time{position:sticky;left:0}.cell{min-height:46px;display:flex;gap:2px;padding:2px}
+.card{display:flex;flex:1;min-width:0;background:#e7eff8;border-left:3px solid #45629b}.pm{background:#e8f2eb;border-color:#41775d}.card button{border:0;background:transparent;border-radius:0;padding:3px}.open{min-width:0;flex:1;text-align:left}.open small,.open strong{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.open strong{font-size:.87rem}.open small{font-size:.75rem}.handle{touch-action:none;cursor:grab;width:32px}.target{outline:2px solid #398254;outline-offset:-2px;background:#e2efe5}
+dialog{width:min(95vw,460px);max-height:92dvh;overflow:auto;border:1px solid #adbbc8;border-top:4px solid #233363;border-radius:4px;color:inherit}dialog::backdrop{background:#17283d66}
+label{display:block;margin:9px 0}label input:not([type=checkbox]),label select,label textarea{display:block;width:100%;margin-top:3px}input[type=checkbox]{width:18px;height:18px;vertical-align:middle}.actions{display:flex;justify-content:flex-end;gap:6px;margin-top:12px}.summary{white-space:pre-line;background:#f2f5f8;padding:9px}.hint,small{color:#536477}.hint{font-size:.85rem}#status:empty{display:none}
+@media(max-width:600px){.date{min-height:56px;padding:3px}.date small{font-size:.66rem}.bar{gap:9px}}
+</style>
+<style>html, body, #root {
+      margin-top: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0;
+      
+    }
+html,body,#root{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}html,body{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen,Ubuntu,Cantarell,Helvetica Neue,Arial,sans-serif!important}button,input,textarea,select{font-family:inherit}html{background-color:transparent}html.chatgptOled.dark,html.mobileSkybridge.dark{background-color:#000}@supports (font: -apple-system-body){html.mobileSkybridge{font:-apple-system-body}}html.desktopSkybridge.dark{background-color:#1e1e1e}html.transparentSkybridgeBackground,html.transparentSkybridgeBackground.dark{background-color:transparent}html.androidSkybridge,html.androidSkybridge body,html.androidSkybridge *{-webkit-tap-highlight-color:rgba(255,255,255,0)}html.androidSkybridge *::selection,html.androidSkybridge *::-moz-selection{background:#fff0;color:inherit}</style></head>
+<body>
+<header><strong id="brand">ESPOL</strong><span>Dirección de Sostenibilidad</span></header>
+<main>
+<div id="delivery"><h1>Archivo para GitHub</h1><button class="primary" id="download">Descargar index.html</button><p id="fileLink"></p></div>
+<section id="app" hidden=""><h1>Calendario de visitas PREC</h1>
+<div class="bar"><div class="group"><button id="prev">‹</button><button id="today">Hoy</button><button id="next">›</button><button id="filters">Tipos de edificio</button></div>
+<div class="group"><button id="month">Mes</button><button id="week">Semana</button><button id="day">Día</button></div></div>
+<h2 id="period"></h2><p id="status" role="status"></p><div class="scroll" id="scroll"><div id="grid"></div></div><p class="hint">Registros en este dispositivo.</p></section></main>
+<dialog id="dlg"><div id="content"></div></dialog>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const deploy=document.documentElement.dataset.site==="prec";
+if(!deploy){
+ $("download").onclick=()=>{
+  const root=document.documentElement.cloneNode(true);root.dataset.site="prec";root.querySelector("#fileLink").replaceChildren();
+  const url=URL.createObjectURL(new Blob(["<!doctype html>\n",root.outerHTML],{type:"text/html;charset=utf-8"}));
+  const a=document.createElement("a");a.href=url;a.download="index.html";a.textContent="Descargar de nuevo";$("fileLink").replaceChildren(a);a.click();
+ };
+}else{
+ $("delivery").remove();$("app").hidden=false;start().catch(e=>{$("status").textContent="No se pudo cargar el calendario. "+e.message});
+}
+
+async function start(){
+ const tag=(t,cls="",text="")=>{const n=document.createElement(t);n.className=cls;n.textContent=text;return n};
+ function button(text,fn,cls=""){const b=tag("button",cls,text);b.type="button";b.onclick=fn;return b}
+ function close(){if($("dlg").open)$("dlg").close()}
+ function panel(title){close();const body=$("content");body.replaceChildren(tag("h2","",title));$("dlg").showModal();return body}
+ function actions(body,text,fn){const a=tag("div","actions"),go=button(text,fn,"primary");a.append(button("Cancelar",close),go);body.append(a);return go}
+ function confirmBox(title,details,fn){const b=panel(title);b.append(tag("p","summary",details));actions(b,"Sí, confirmar",fn)}
+ function field(b,label,input){const l=tag("label","",label);l.append(input);b.append(l);return input}
+ function select(opts,value){const s=tag("select");opts.forEach(([v,t])=>s.add(new Option(t,v)));s.value=value;return s}
+ async function source(names){
+  for(const name of names){const r=await fetch(encodeURIComponent(name));if(r.ok)return r}
+  throw Error("Falta "+names[0]+" junto a index.html.");
+ }
+ function csv(text){
+  text=text.replace(/^\uFEFF/,"");const sep=text.split(/\r?\n/)[0].includes(";")?";":",",rows=[];let row=[],s="",q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(q&&text[i+1]==='"'){s+='"';i++}else q=!q}
+   else if(c===sep&&!q){row.push(s.trim());s=""}else if(/[\r\n]/.test(c)&&!q){if(c==="\r"&&text[i+1]==="\n")i++;row.push(s.trim());rows.push(row);row=[];s=""}else s+=c}
+  row.push(s.trim());rows.push(row);return rows.filter(r=>r.some(Boolean));
+ }
+ // Leer la hoja BASE del XLSX directamente desde el archivo publicado.
+ async function sheet(buffer){
+  const raw=new Uint8Array(buffer),v=new DataView(buffer),u16=i=>v.getUint16(i,true),u32=i=>v.getUint32(i,true),dec=new TextDecoder();
+  let tail=raw.length-22;while(tail>=0&&u32(tail)!==0x06054b50)tail--;if(tail<0)throw Error("Inventario XLSX inválido.");
+  let off=u32(tail+16);const files=new Map();
+  for(let i=0;i<u16(tail+10);i++){const n=u16(off+28),extra=u16(off+30),comment=u16(off+32);files.set(dec.decode(raw.slice(off+46,off+46+n)),[u32(off+42),u32(off+20),u16(off+10)]);off+=46+n+extra+comment}
+  async function xml(path){const entry=files.get(path);if(!entry)throw Error("No se encontró "+path+" en el Excel.");
+   const [pos,size,method]=entry,from=pos+30+u16(pos+26)+u16(pos+28),blob=new Blob([raw.slice(from,from+size)]);
+   const text=method===0?await blob.text():await new Response(blob.stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+   return new DOMParser().parseFromString(text,"application/xml");
+  }
+  const nodes=(doc,name)=>Array.from(doc.getElementsByTagNameNS("*",name));
+  const wb=await xml("xl/workbook.xml"),base=nodes(wb,"sheet").find(s=>s.getAttribute("name")==="BASE");if(!base)throw Error("Falta la hoja BASE.");
+  const rel=nodes(await xml("xl/_rels/workbook.xml.rels"),"Relationship").find(r=>r.getAttribute("Id")===base.getAttribute("r:id"));
+  const path=new URL(rel.getAttribute("Target"),"https://xlsx.invalid/xl/workbook.xml").pathname.slice(1);
+  const strings=files.has("xl/sharedStrings.xml")?nodes(await xml("xl/sharedStrings.xml"),"si").map(si=>nodes(si,"t").map(n=>n.textContent).join("")):[];
+  return nodes(await xml(path),"row").map(row=>{const obj={};for(const c of nodes(row,"c")){
+   const col=c.getAttribute("r").replace(/[0-9]/g,""),t=c.getAttribute("t"),value=nodes(c,"v")[0]?.textContent||"";
+   obj[col]=t==="s"?strings[+value]:t==="inlineStr"?nodes(c,"t").map(x=>x.textContent).join(""):value;
+  }return obj});
+ }
+ const [inventory,meters,staff]=await Promise.all([
+  source(["IMP.GENERAL_GGV_2024.09.18.xlsx"]).then(r=>r.arrayBuffer()).then(sheet),
+  source(["meter_desc(4).csv","meter_desc.csv"]).then(r=>r.text()).then(csv),
+  source(["policias(1).csv","policias.csv"]).then(r=>r.text()).then(csv)
+ ]);
+ const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toUpperCase();
+ const people=[...new Set(staff.slice(1).map(r=>norm(r[0])).filter(Boolean))];if(people.length!==5)throw Error("Se esperaban cinco personas en policias.csv.");
+ const mh=meters.shift().map(norm),idx=mh.indexOf("EDIFICIOS"),ct=mh.indexOf("CATEGORIZACION");if(idx<0||ct<0)throw Error("Revisa los encabezados de meter_desc.");
+ const covered=new Set(),direct=new Map();for(const r of meters){const codes=r[idx].split(",").map(norm);codes.forEach(k=>covered.add(k));if(codes.length===1){const s=direct.get(codes[0])||new Set();s.add(r[ct].trim());direct.set(codes[0],s)}}
+ const office="Administrativo / Oficinas",lab="Investigación / Laboratorios",acad="Académico / Docencia",serv="Servicios / Otros",res="Residencial / Habitacional",sport="Deportivo / Recreativo";
+ const classification=new Map();
+ function group(list,...types){list.split(" ").forEach(k=>classification.set(k,types))}
+ group("2A 3A 4Q 4R 5A 5B 6A 6B 8A 8C 9A 9K 9L 11A 11F 12A 13A 13L 14A",office);
+ group("2C 3H 5K 7A 8E 8F 8G 8H 8I 9F 9I 9M 11D 12C 13H 14B",acad);
+ group("3E 5C 5F 5G 5H 8K 9G 9H 11B 11C 12E 12F 12I 12J 12K 13C 13D 13E 13F 13G",lab);
+ group("5E",office,lab);group("9B 9C 12G 12H",acad,lab);group("13B",lab,serv);
+ group("3G 3I 7B 8D 9D 9E 9J 11E 11G 12D 12N 13I 13M 14C",serv);group("4A",res);group("10AD2",sport);
+ group("3J","Taller");group("12M","Parque de la ciencia");group("4B-RECOD 4C-RECOD 4D-RECOD","Contenedores");
+ const catalog=inventory.filter(r=>norm(r.J)==="EDIFICIO"&&covered.has(norm(r.K))).map(r=>{const code=norm(r.K),single=direct.get(code);
+  return {code,name:r.L,area:Number(r.X)||0,types:single?.size===1?[...single]:classification.get(code)||["Por validar"]}});
+ if(catalog.length!==covered.size)throw Error("Hay códigos medidos que no se pudieron conciliar con BASE.");
+ const types=[...new Set(catalog.flatMap(b=>b.types))].sort(),pool=ids=>catalog.filter(b=>b.types.some(t=>ids.includes(t)));
+ if(pool([office]).length<6)throw Error("No hay seis oficinas elegibles.");
+ const logo=new Image();logo.alt="ESPOL";logo.onload=()=>$("brand").replaceWith(logo);logo.src=encodeURIComponent("Espol marca corto(1)(2).png");
+ const epoch="2026-12-07",key="espol-prec-calendario-operacional-v1";
+ let state=JSON.parse(localStorage.getItem(key)||'{"changes":{},"edits":{},"records":{}}');
+ function save(next){try{localStorage.setItem(key,JSON.stringify(next));state=next;return true}catch{$("status").textContent="No se pudo guardar en este navegador.";return false}}
+ const stamp=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"America/Guayaquil",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`};
+ const today=()=>stamp().slice(0,10),date=d=>new Date(d+"T12:00:00Z"),wd=d=>date(d).getUTCDay();
+ function add(s,n){const d=date(s);d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+ function month(s,n=0){const d=date(s.slice(0,7)+"-01");d.setUTCMonth(d.getUTCMonth()+n);return d.toISOString().slice(0,10)}
+ const monday=d=>add(d,-((wd(d)+6)%7)),fmt=(d,o)=>date(d).toLocaleDateString("es-EC",{...o,timeZone:"UTC"}),full=d=>fmt(d,{day:"numeric",month:"long",year:"numeric"});
+ const times=[480,540,600,840,900,960],slots=[480,510,540,570,600,630,660,690,840,870,900,930,960,990],clock=t=>String(t/60|0).padStart(2,"0")+":"+String(t%60).padStart(2,"0"),range=t=>clock(t)+"–"+clock(t+30);
+ const pairs=[],rotation=[...people,null];for(let n=0;n<5;n++){const two=[];for(let i=0;i<3;i++){const a=rotation[i],b=rotation[5-i];if(a&&b)two.push(a+" + "+b)}pairs.push(two);rotation.splice(1,0,rotation.pop())}
+ const selected=d=>state.changes[Object.keys(state.changes).filter(k=>k<=d).sort().pop()]||[office];
+ let cursor=today()<epoch?epoch:today(),view="month",plan=new Map();
+ function schedule(end){const out=new Map();let used=new Set(),previous="",rows=[],n=0;for(let d=epoch;d<=end;d=add(d,1)){
+  if(wd(d)===0||wd(d)===6)continue;const ids=selected(d),sig=ids.join("|");
+  if(sig!==previous){rows=pool(ids).sort((a,b)=>b.area-a.area||a.code.localeCompare(b.code));const codes=new Set(rows.map(b=>b.code));used=new Set([...used].filter(k=>codes.has(k)));previous=sig}
+  const seen=new Set(),visits=[];times.forEach((base,i)=>{if(used.size===rows.length)used.clear();const pair=pairs[n%5][(i<3?0:1)^(Math.floor(n/5)%2)],order=/MP|HA/.test(pair)?rows:[...rows].reverse(),b=order.find(x=>!used.has(x.code)&&!seen.has(x.code));
+   seen.add(b.code);used.add(b.code);const id=[d,base,b.code].join("/");visits.push({...b,d,base,id,pair,time:base,...state.edits[id]})});out.set(d,visits);n++;
+ }return out}
+ function filters(){const from=add(today(),1),base=selected(from),set=new Set(base),b=panel("Tipos de edificio");b.append(tag("p","hint","Vigencia desde el "+full(from)));
+  const list=tag("div"),impact=tag("p","summary");b.append(list,impact);
+  const go=actions(b,"Revisar",()=>{const ids=types.filter(t=>set.has(t));confirmBox("¿Cambiar los tipos de edificio?",ids.join(" · "),"",()=>{})});
+  go.onclick=()=>{const ids=types.filter(t=>set.has(t));confirmBox("¿Cambiar los tipos de edificio?",ids.join(" · "),()=>confirmBox("¿Reprogramar las visitas?","Desde el "+full(from)+". Se conservan las visitas de hoy y anteriores.",()=>{
+   if(from!==add(today(),1)){filters();return}if(save({...state,changes:{...state.changes,[from]:ids}})){close();cursor=from<epoch?epoch:from;draw()}
+  }))};
+  function update(){const n=pool([...set]).length;impact.textContent=n+" edificios medidos";go.disabled=n<6||(set.size===base.length&&base.every(t=>set.has(t)))}
+  types.forEach(t=>{const l=tag("label"),c=tag("input");c.type="checkbox";c.checked=set.has(t);c.onchange=()=>{if(c.checked)set.add(t);else set.delete(t);update()};l.append(c,document.createTextNode(" "+t));list.append(l)});update()
+ }
+ function propose(v,t,pair){const overlaps=(plan.get(v.d)||[]).filter(x=>x.id!==v.id&&x.time===t);
+  const text=[v.code+" · "+v.name,full(v.d),range(v.time)+" → "+range(t),v.pair+" → "+pair,...overlaps.map(x=>"Coincide con "+x.code+" · "+x.pair)].join("\n");
+  confirmBox("¿Guardar el cambio en esta visita?",text,()=>{if(save({...state,edits:{...state.edits,[v.id]:{time:t,pair}}})){close();draw();$("status").textContent="Visita actualizada."}})
+ }
+ function edit(v){const b=panel("Editar visita");b.append(tag("p","hint",v.code+" · "+v.name+" · "+full(v.d)));
+  const t=field(b,"Horario",select(slots.filter(t=>(t<720)===(v.base<720)).map(t=>[t,range(t)]),v.time)),p=v.pair.split(" + "),opts=people.map(x=>[x,x]),a=field(b,"Persona 1",select(opts,p[0])),c=field(b,"Persona 2",select(opts,p[1]));
+  const go=actions(b,"Revisar",()=>propose(v,+t.value,a.value+" + "+c.value));function check(){go.disabled=a.value===c.value||(+t.value===v.time&&[a.value,c.value].sort().join()===p.slice().sort().join())}a.onchange=c.onchange=t.onchange=check;check()
+ }
+ function open(v){const b=panel(v.code+" · "+v.name);b.append(tag("p","hint",`${full(v.d)} · ${range(v.time)} · ${v.pair} · ${v.area.toFixed(2)} m²`),button("Editar visita",()=>edit(v)));
+  const hist=tag("details"),items=state.records[v.id]||[];hist.append(tag("summary","",`Equipos registrados (${items.length})`));items.forEach(r=>hist.append(tag("p","hint",[r.oficina,r.equipo,r.estado,r.temperatura,r.momento,r.pair].filter(Boolean).join(" · "))));b.append(hist);
+  const f=tag("form");b.append(f);function input(label,name,type,req){const i=tag("input");i.name=name;i.type=type;i.required=!!req;return field(f,label,i)}
+  input("Fecha y hora del control","momento","datetime-local",true).value=stamp();input("Oficina / referencia","oficina","text",true);input("Equipo (opcional)","equipo","text");
+  function choice(label,name,opts){const s=select([["","Seleccionar"],...opts.map(x=>[x,x])],"");s.name=name;s.required=true;field(f,label,s)}
+  choice("Estado encontrado","estado",["Encendido","Apagado"]);input("Temperatura encontrada (°C)","temperatura","number").step=".1";choice("¿Ajustado a 25 °C?","ajuste",["Sí","No","No aplica"]);const comment=tag("textarea");comment.name="comentarios";field(f,"Comentarios",comment);
+  const a=tag("div","actions"),go=tag("button","primary","Guardar equipo");go.type="submit";a.append(button("Cerrar",close),go);f.append(a);
+  f.onsubmit=e=>{e.preventDefault();const r={...Object.fromEntries(new FormData(f)),pair:v.pair,horario:range(v.time),edificio:v.code};if(save({...state,records:{...state.records,[v.id]:[...items,r]}})){draw();open(v);$("content").prepend(tag("p","hint","Equipo registrado."))}}
+ }
+ function grip(v){const b=button("⠿",e=>{if(e.detail===0)edit(v)},"handle");b.setAttribute("aria-label","Mover o editar "+v.code);let point,target;
+  function clear(){target?.classList.remove("target");point=null;target=null}
+  b.onpointerdown=e=>{if(e.button!==0||!e.isPrimary)return;point={x:e.clientX,y:e.clientY,moved:false};b.setPointerCapture(e.pointerId)};
+  b.onpointermove=e=>{if(!point)return;if(Math.hypot(e.clientX-point.x,e.clientY-point.y)>6)point.moved=true;if(!point.moved)return;
+   const sc=$("scroll"),r=sc.getBoundingClientRect();if(e.clientY>r.bottom-32)sc.scrollTop+=15;if(e.clientY<r.top+45)sc.scrollTop-=15;target?.classList.remove("target");
+   const c=document.elementFromPoint(e.clientX,e.clientY)?.closest(".cell");target=c&&c.dataset.d===v.d&&(+c.dataset.t<720)===(v.base<720)&&+c.dataset.t!==v.time?c:null;target?.classList.add("target")};
+  b.onpointerup=()=>{if(!point)return;const moved=point.moved,t=target?+target.dataset.t:null;clear();if(!moved)edit(v);else if(t!==null)propose(v,t,v.pair)};b.onpointercancel=b.onlostpointercapture=clear;return b
+ }
+ function draw(){const g=$("grid");g.replaceChildren();g.removeAttribute("style");g.className="";["month","week","day"].forEach(k=>$(k).setAttribute("aria-pressed",view===k));
+  if(view==="month"){const first=month(cursor),end=add(month(cursor,1),-1);plan=schedule(end);g.className="month";$("period").textContent=fmt(first,{month:"long",year:"numeric"});["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"].forEach(x=>g.append(tag("div","head",x)));
+   for(let d=monday(first);d<=add(monday(end),6);d=add(d,1)){if(d<first||d>end){g.append(tag("div","blank"));continue}const b=button(String(+d.slice(-2)),()=>{cursor=d;view="day";draw()},"date"),n=plan.get(d)?.length||0;if(n)b.append(tag("small","",n+" visitas"));g.append(b)}return}
+  const first=view==="day"?cursor:monday(cursor),days=Array.from({length:view==="day"?1:5},(_,i)=>add(first,i));plan=schedule(days.at(-1));$("period").textContent=days.length===1?full(cursor):full(first)+" – "+full(days.at(-1));
+  const k=Math.max(1,...days.flatMap(d=>slots.map(t=>(plan.get(d)||[]).filter(v=>v.time===t).length)));g.style.gridTemplateColumns=`48px repeat(${days.length},minmax(${Math.max(140,k*125)}px,1fr))`;
+  g.append(tag("div","head","Hora"));days.forEach(d=>g.append(tag("div","head",fmt(d,{weekday:"short",day:"numeric"}))));
+  slots.forEach(t=>{g.append(tag("div","time",clock(t)));days.forEach(d=>{const c=tag("div","cell");c.dataset.d=d;c.dataset.t=t;
+   for(const v of (plan.get(d)||[]).filter(v=>v.time===t)){const wrap=tag("div","card"+(t>=720?" pm":"")),b=button("",()=>open(v),"open");b.title=v.code+" · "+v.name;b.append(tag("small","",range(t)),tag("strong","",v.code+" · "+v.name),tag("small","",v.pair));wrap.append(b,grip(v));c.append(wrap)}g.append(c)})})
+ }
+ function nav(n){cursor=view==="month"?month(cursor,n):add(cursor,n*(view==="week"?7:1));draw()}
+ $("prev").onclick=()=>nav(-1);$("next").onclick=()=>nav(1);$("today").onclick=()=>{cursor=today();draw()};["month","week","day"].forEach(k=>$(k).onclick=()=>{view=k;draw()});$("filters").onclick=filters;
+ window.addEventListener("storage",e=>{if(e.key===key&&e.newValue){state=JSON.parse(e.newValue);close();draw()}});draw();
+}
+</script>
+
+
+<script>
+(() => {
+  const contentRange = document.createRange();
+  let waitingForStreamRoot = false ? document.querySelector("main") : null;
+  const markStreamReady = () => {
+    waitingForStreamRoot = null;
+    globalThis.removeEventListener("openai:set_globals", onStreamGlobals);
+    void globalThis.openai.callTool("__codex_inline_visualization_ready__", {}).catch(() => {});
+  };
+  const onStreamGlobals = (event) => {
+    const update = event.detail?.globals?.__appBlockStream;
+    if (update?.isFinal) {
+      markStreamReady();
+    } else if (update != null) {
+      scheduleHeightReport();
+    }
+  };
+  const measureChild = (child, bodyStyle) => {
+    const rect = child.getBoundingClientRect();
+    // Child margins can collapse above the root without adding to its height.
+    // The host adds body padding separately.
+    return Math.max(child.scrollHeight, rect.height) + Math.max(
+      0,
+      rect.top - document.body.getBoundingClientRect().top - parseFloat(bodyStyle.paddingTop),
+    );
+  };
+  let previousMeasurement = null;
+  let lastReportedHeight;
+  let heightReportTimer = null;
+  const reportHeight = () => {
+    const bodyChildren = Array.from(document.body.children).filter(
+      (element) =>
+        element.tagName !== "SCRIPT" &&
+        element.tagName !== "STYLE" &&
+        element.getAttribute("role") !== "tooltip",
+    );
+    const bodyStyle = globalThis.getComputedStyle(document.body);
+    const viewportWidth = globalThis.innerWidth;
+    const gutter = 2 * parseFloat(bodyStyle.getPropertyValue("--visualize-paint-gutter"));
+    // Follow the host inset even when the guest adds its own body padding.
+    const pageInset = parseFloat(bodyStyle.getPropertyValue("--page-content-inline-inset"));
+    const inlinePadding = Number.isFinite(pageInset) ? 2 * pageInset : gutter;
+    const contentWidth = Math.max(0, Math.round(viewportWidth - (
+      Number.isFinite(inlinePadding) ? inlinePadding : parseFloat(bodyStyle.paddingLeft) + parseFloat(bodyStyle.paddingRight)
+    )));
+    let contentHeight;
+    if (bodyChildren.length === 0) {
+      contentRange.selectNodeContents(document.body);
+      contentHeight = contentRange.getBoundingClientRect().height;
+    } else if (bodyChildren.length === 1) {
+      contentHeight = measureChild(bodyChildren[0], bodyStyle);
+    } else {
+      const bodyTop = document.body.getBoundingClientRect().top;
+      contentHeight = Math.max(
+        ...bodyChildren.map(
+          (bodyChild) => bodyChild.getBoundingClientRect().bottom - bodyTop,
+        ),
+      );
+    }
+    // A short first line is drawable before the chart is tall enough for a graphical preview.
+    // Check before deduplicating height: text can arrive inside a fixed-height empty box.
+    if (waitingForStreamRoot != null && contentWidth > 0 && (
+      contentHeight >= 32 ||
+      (contentHeight > 0 && waitingForStreamRoot.innerText.trim() !== "")
+    )) {
+      markStreamReady();
+    }
+    const viewportHeight = globalThis.innerHeight;
+    const previous = previousMeasurement;
+    const sameWidth = viewportWidth === previous?.viewportWidth && contentWidth === previous.contentWidth;
+    // At fractional zoom, innerHeight and CSS heights can round a pixel apart.
+    const matchesViewport = (height) => Math.abs(height - viewportHeight) <= 1;
+    const root = bodyChildren.length === 1 ? bodyChildren[0] : null;
+    const minimum = root && parseFloat(globalThis.getComputedStyle(root).minHeight);
+    let initialMinimum = matchesViewport(minimum) ? minimum : null;
+    let tracksViewportHeight = false;
+    if (
+      lastReportedHeight > 0 &&
+      initialMinimum != null &&
+      root === previous?.root &&
+      previous.initialMinimum != null
+    ) {
+      // Keep the same minimum while waiting for the host to resize the frame
+      // and when it acknowledges our height with the paint gutter added.
+      if (gutter > 0 && (
+        viewportHeight === previous.viewportHeight ||
+        matchesViewport(Math.ceil(lastReportedHeight) + gutter)
+      )) {
+        initialMinimum = previous.initialMinimum;
+        // A width-based minimum can match the viewport during a drag. Wait
+        // for a height-only resize before treating the match as feedback.
+        tracksViewportHeight = previous.tracksViewportHeight ||
+          (sameWidth && !matchesViewport(previous.viewportHeight));
+      }
+    }
+    previousMeasurement = {
+      contentHeight, contentWidth, viewportHeight, viewportWidth, root, initialMinimum, tracksViewportHeight,
+    };
+
+    // Measure wrapped content at the original minimum. Also correct any
+    // growth reported before the first height-only resize.
+    if (tracksViewportHeight && !matchesViewport(initialMinimum) && matchesViewport(contentHeight)) {
+      if (sameWidth && (previous.tracksViewportHeight || previous.viewportHeight === initialMinimum)) {
+        return;
+      }
+      const authoredStyle = root.getAttribute("style");
+      root.setAttribute("style", root.style.cssText + " min-height: " + initialMinimum + "px !important;");
+      try {
+        contentHeight = measureChild(root, bodyStyle);
+      } finally {
+        if (authoredStyle == null) {
+          root.removeAttribute("style");
+        } else {
+          root.setAttribute("style", authoredStyle);
+        }
+      }
+      if (sameWidth && contentHeight === lastReportedHeight) {
+        return;
+      }
+    } else if (
+      sameWidth &&
+      contentHeight - previous.contentHeight === viewportHeight - previous.viewportHeight
+    ) {
+      return;
+    }
+    lastReportedHeight = contentHeight;
+    void globalThis.openai
+      .callTool(
+        "__codex_inline_visualization_height__",
+        { height: contentHeight, width: contentWidth },
+      )
+      .catch(() => {});
+  };
+  const scheduleHeightReport = () => {
+    if (heightReportTimer != null) {
+      return;
+    }
+    // Offscreen frames can suspend animation callbacks while their content loads.
+    heightReportTimer = globalThis.setTimeout(() => {
+      heightReportTimer = null;
+      reportHeight();
+    }, 0);
+  };
+
+  const resizeObserver = new ResizeObserver(scheduleHeightReport);
+  const observeBodyChildren = () => {
+    for (const element of document.body.children) {
+      resizeObserver.observe(element);
+    }
+  };
+  resizeObserver.observe(document.body);
+  observeBodyChildren();
+  new MutationObserver(() => {
+    observeBodyChildren();
+    scheduleHeightReport();
+  }).observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["style", "class", "height", "width"],
+  });
+  globalThis.addEventListener("resize", scheduleHeightReport);
+  if (waitingForStreamRoot != null) {
+    globalThis.addEventListener("openai:set_globals", onStreamGlobals);
+    if (globalThis.openai?.__appBlockStream?.isFinal) {
+      markStreamReady();
+    }
+  }
+  reportHeight();
+})();
+</script>
+<style>
+html, body {
+  scrollbar-width: none !important;
+  
+}
+html::-webkit-scrollbar, body::-webkit-scrollbar { display: none !important; }
+</style>
+<script>
+(() => {
+  let positioningReady = window.FloatingUIDOM
+    ? Promise.resolve(window.FloatingUIDOM)
+    : null;
+  const loadScript = (src) => new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = () => {
+      script.remove();
+      reject(new Error("Could not load tooltip positioning"));
+    };
+    document.head.appendChild(script);
+  });
+  const loadPositioning = async () => {
+    const domUrl = "https://unpkg.com/@floating-ui/dom@1.7.4/dist/floating-ui.dom.umd.min.js";
+    const preload = document.createElement("link");
+    preload.rel = "preload";
+    preload.as = "script";
+    preload.href = domUrl;
+    document.head.appendChild(preload);
+    try {
+      if (window.FloatingUICore == null) {
+        await loadScript("https://unpkg.com/@floating-ui/core@1.7.3/dist/floating-ui.core.umd.min.js");
+      }
+      await loadScript(domUrl);
+      return window.FloatingUIDOM;
+    } finally {
+      preload.remove();
+    }
+  };
+  const getPositioning = () => positioningReady ??= loadPositioning().catch((error) => {
+    positioningReady = null;
+    throw error;
+  });
+  const tooltipPlacements = new Set(["top", "right", "bottom", "left"]);
+  const tooltipId = `codex-visualization-tooltip-${
+    window.crypto?.randomUUID?.() ?? Date.now().toString(36)
+  }`;
+  const tooltipGap = 5;
+  const hoverDelay = 700;
+  const skipDelay = 300;
+  let activeTrigger = null;
+  let pendingTrigger = null;
+  let tooltip = null;
+  let openTimeout = null;
+  let autoUpdateCleanup = null;
+  let positionRequest = 0;
+  let skipDelayUntil = 0;
+  let lastPointerWasTouch = false;
+  let pinnedByTouch = false;
+
+  const getTrigger = (event) => {
+    for (const target of event.composedPath()) {
+      if (target?.nodeType === Node.ELEMENT_NODE) {
+        const trigger = target.closest("[data-tooltip]");
+        if (trigger) return trigger;
+      }
+    }
+    return null;
+  };
+  const containsTarget = (trigger, target) =>
+    target?.nodeType != null && trigger.contains(target);
+  const getContent = (trigger) =>
+    trigger.getAttribute("data-tooltip")?.trim() ?? "";
+  const getPlacement = (trigger) => {
+    const placement = trigger.getAttribute("data-tooltip-placement");
+    return tooltipPlacements.has(placement) ? placement : "top";
+  };
+  const getTooltip = () => {
+    if (tooltip == null) {
+      tooltip = document.createElement("div");
+      tooltip.id = tooltipId;
+      tooltip.className = "tooltip";
+      tooltip.setAttribute("role", "tooltip");
+    }
+    return tooltip;
+  };
+  const setDescribedBy = (trigger, described) => {
+    const ids = new Set(
+      (trigger.getAttribute("aria-describedby") ?? "")
+        .split(/\s+/)
+        .filter(Boolean),
+    );
+    if (described) {
+      ids.add(tooltipId);
+    } else {
+      ids.delete(tooltipId);
+    }
+    if (ids.size === 0) {
+      trigger.removeAttribute("aria-describedby");
+    } else {
+      trigger.setAttribute("aria-describedby", [...ids].join(" "));
+    }
+  };
+  const clearOpenTimeout = () => {
+    if (openTimeout != null) {
+      window.clearTimeout(openTimeout);
+      openTimeout = null;
+    }
+    pendingTrigger = null;
+  };
+  const closeTooltip = (activateSkipDelay = true) => {
+    clearOpenTimeout();
+    pinnedByTouch = false;
+    positionRequest += 1;
+    autoUpdateCleanup?.();
+    autoUpdateCleanup = null;
+    if (activeTrigger == null) {
+      return;
+    }
+    setDescribedBy(activeTrigger, false);
+    activeTrigger = null;
+    tooltip?.remove();
+    if (activateSkipDelay) {
+      skipDelayUntil = Date.now() + skipDelay;
+    }
+  };
+  const updatePosition = (trigger, floating, { computePosition, flip, offset, shift, size }) => {
+    const request = ++positionRequest;
+    void computePosition(trigger, floating, {
+      middleware: [
+        offset(tooltipGap),
+        flip({ padding: tooltipGap }),
+        shift({ padding: tooltipGap }),
+        size({
+          padding: tooltipGap,
+          apply({ availableHeight, availableWidth, elements }) {
+            elements.floating.style.setProperty(
+              "--tooltip-available-width",
+              `${Math.max(0, availableWidth)}px`,
+            );
+            elements.floating.style.setProperty(
+              "--tooltip-available-height",
+              `${Math.max(0, availableHeight)}px`,
+            );
+          },
+        }),
+      ],
+      placement: getPlacement(trigger),
+      strategy: "fixed",
+    })
+      .then(({ x, y }) => {
+        if (activeTrigger !== trigger || request !== positionRequest) {
+          return;
+        }
+        const scale = window.devicePixelRatio || 1;
+        floating.style.transform = `translate(${Math.round(x * scale) / scale}px, ${Math.round(y * scale) / scale}px)`;
+        floating.style.visibility = "visible";
+      })
+      .catch(() => {
+        if (activeTrigger === trigger && request === positionRequest) {
+          closeTooltip(false);
+        }
+      });
+  };
+  const openTooltip = (trigger) => {
+    const content = getContent(trigger);
+    if (!trigger.isConnected || content.length === 0) {
+      return;
+    }
+    clearOpenTimeout();
+    if (activeTrigger === trigger) {
+      return;
+    }
+    closeTooltip();
+    const floating = getTooltip();
+    floating.textContent = content;
+    floating.style.visibility = "hidden";
+    floating.style.transform = "translate(0, 0)";
+    document.body.appendChild(floating);
+    activeTrigger = trigger;
+    setDescribedBy(trigger, true);
+    const request = positionRequest;
+    void getPositioning().then((positioning) => {
+      if (request !== positionRequest || !trigger.isConnected) return;
+      autoUpdateCleanup = positioning.autoUpdate(trigger, floating, () => {
+        updatePosition(trigger, floating, positioning);
+      });
+    }).catch(() => {
+      if (request === positionRequest) closeTooltip(false);
+    });
+  };
+  const requestOpen = (trigger, immediate = false) => {
+    if (
+      getContent(trigger).length === 0 ||
+      activeTrigger === trigger ||
+      pendingTrigger === trigger
+    ) {
+      return;
+    }
+    clearOpenTimeout();
+    pendingTrigger = trigger;
+    const delay =
+      immediate || activeTrigger != null || Date.now() < skipDelayUntil
+        ? 0
+        : hoverDelay;
+    if (delay === 0) {
+      openTooltip(trigger);
+      return;
+    }
+    openTimeout = window.setTimeout(() => {
+      openTimeout = null;
+      pendingTrigger = null;
+      openTooltip(trigger);
+    }, delay);
+  };
+  const handlePointerOpen = (event) => {
+    if (event.pointerType === "touch") {
+      return;
+    }
+    const trigger = getTrigger(event);
+    if (trigger == null || containsTarget(trigger, event.relatedTarget)) {
+      return;
+    }
+    requestOpen(trigger);
+  };
+  const handlePointer = (event) => {
+    lastPointerWasTouch =
+      event.type === "pointerdown" && event.pointerType === "touch";
+  };
+  const handleTouchClick = (event) => {
+    const isTouch = event.pointerType === "touch" || lastPointerWasTouch;
+    lastPointerWasTouch = false;
+    if (!isTouch || event.detail === 0) {
+      return;
+    }
+    const trigger = getTrigger(event);
+    if (
+      trigger == null ||
+      !trigger.isConnected ||
+      getContent(trigger).length === 0 ||
+      (pinnedByTouch && activeTrigger === trigger)
+    ) {
+      if (pinnedByTouch) {
+        closeTooltip();
+      }
+      return;
+    }
+    openTooltip(trigger);
+    pinnedByTouch = activeTrigger === trigger;
+    window.setTimeout(() => {
+      if (activeTrigger === trigger && !trigger.isConnected) {
+        closeTooltip(false);
+      }
+    }, 0);
+  };
+  const handleLeave = (event) => {
+    if (pinnedByTouch) {
+      return;
+    }
+    const trigger = getTrigger(event);
+    if (trigger == null || containsTarget(trigger, event.relatedTarget)) {
+      return;
+    }
+    if (activeTrigger === trigger || pendingTrigger === trigger) {
+      closeTooltip();
+    }
+  };
+  const handleFocusIn = (event) => {
+    const trigger = getTrigger(event);
+    if (trigger?.matches(":focus-visible")) {
+      requestOpen(trigger, true);
+    }
+  };
+  const handleKeyDown = (event) => {
+    if (event.key === "Escape") {
+      closeTooltip();
+    }
+  };
+  const handleContextMenu = (event) => {
+    lastPointerWasTouch = false;
+    const trigger = getTrigger(event);
+    if (activeTrigger === trigger || pendingTrigger === trigger) {
+      closeTooltip();
+    }
+  };
+  const handlers = {
+    pointerover: handlePointerOpen,
+    pointerdown: handlePointer,
+    pointercancel: handlePointer,
+    click: handleTouchClick,
+    pointerout: handleLeave,
+    focusin: handleFocusIn,
+    focusout: handleLeave,
+    keydown: handleKeyDown,
+    contextmenu: handleContextMenu,
+  };
+  const roots = new Map();
+  const handledEvents = new WeakSet();
+  const handleEvent = (event) => {
+    if (handledEvents.has(event)) return;
+    handledEvents.add(event);
+    handlers[event.type](event);
+  };
+  const discoverRoots = (node) => {
+    if (node.shadowRoot) listen(node.shadowRoot);
+    for (const element of node.querySelectorAll("*")) {
+      if (element.shadowRoot) listen(element.shadowRoot);
+    }
+  };
+  const listen = (root) => {
+    if (roots.has(root)) return;
+    for (const type of Object.keys(handlers)) root.addEventListener(type, handleEvent);
+    const observer = new window.MutationObserver((records) => {
+      for (const { addedNodes } of records) {
+        for (const node of addedNodes) {
+          if (node.nodeType === Node.ELEMENT_NODE) discoverRoots(node);
+        }
+      }
+      for (const [root, cleanup] of roots) {
+        if (root.host && !root.host.isConnected) {
+          cleanup();
+          roots.delete(root);
+        }
+      }
+      if (activeTrigger && !activeTrigger.isConnected) closeTooltip(false);
+    });
+    observer.observe(root, { childList: true, subtree: true });
+    roots.set(root, () => {
+      observer.disconnect();
+      for (const type of Object.keys(handlers)) root.removeEventListener(type, handleEvent);
+    });
+    discoverRoots(root);
+  };
+  const destroy = () => {
+    closeTooltip(false);
+    lastPointerWasTouch = false;
+    for (const cleanup of roots.values()) cleanup();
+    roots.clear();
+    tooltip = null;
+  };
+
+  // Events between children of one shadow root never reach the document.
+  listen(document);
+  window.addEventListener("pagehide", destroy, { once: true });
+})();
+</script>
+<script id="codex-visualization-tabs">
+(() => {
+  const selector = '.nav[role="tablist"] [role="tab"]';
+  const disabled = ':disabled,[aria-disabled="true"]';
+  const selectTab = (selected) => {
+    const panelId = selected.getAttribute("aria-controls");
+    for (const tab of selected.closest('[role="tablist"]').querySelectorAll('[role="tab"]')) {
+      const active = tab === selected;
+      tab.classList.toggle("active", active);
+      tab.setAttribute("aria-selected", String(active));
+      const id = tab.getAttribute("aria-controls");
+      const panel = id && document.getElementById(id);
+      if (panel != null) {
+        panel.hidden = id !== panelId;
+        if (!panel.hidden && selected.id) {
+          panel.setAttribute("aria-labelledby", selected.id);
+        }
+      }
+    }
+  };
+  const interact = (event) => {
+    const tab = event.target?.closest?.(selector);
+    if (event.defaultPrevented || tab == null || tab.matches(disabled)) {
+      return;
+    }
+    if (event.type === "click") {
+      selectTab(tab);
+      return;
+    }
+    const tabs = Array.from(
+      tab.closest('[role="tablist"]').querySelectorAll('[role="tab"]'),
+    ).filter((candidate) => !candidate.matches(disabled));
+    const current = tabs.indexOf(tab);
+    let next;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      next = (current + 1) % tabs.length;
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      next = (current + tabs.length - 1) % tabs.length;
+    } else if (event.key === "Home") {
+      next = 0;
+    } else if (event.key === "End") {
+      next = tabs.length - 1;
+    } else {
+      return;
+    }
+    event.preventDefault();
+    tabs[next].focus();
+    selectTab(tabs[next]);
+  };
+
+  for (const list of document.querySelectorAll('.nav[role="tablist"]')) {
+    const selected =
+      list.querySelector('[role="tab"][aria-selected="true"]') ??
+      list.querySelector('[role="tab"].active') ??
+      list.querySelector('[role="tab"]');
+    if (selected != null) {
+      selectTab(selected);
+    }
+  }
+  document.addEventListener("click", interact);
+  document.addEventListener("keydown", interact);
+  window.addEventListener("pagehide", () => {
+    document.removeEventListener("click", interact);
+    document.removeEventListener("keydown", interact);
+  }, { once: true });
+})();
+</script>
+<script id="codex-visualization-carousel">
+  (() => {
+    for (const root of document.querySelectorAll(".viz-carousel")) {
+      const panels = Array.from(
+        root.querySelectorAll(":scope > [data-variant]"),
+      );
+      if (panels.length === 0) {
+        continue;
+      }
+      root.setAttribute("role", "group");
+      panels.forEach((panel, index) => {
+        panel.hidden = index !== 0;
+        panel.setAttribute("role", "group");
+        if (!panel.hasAttribute("aria-label")) {
+          panel.setAttribute("aria-label", panel.dataset.variant);
+        }
+      });
+      root.dataset.activeVariant = panels[0].dataset.variant;
+      if (panels.length === 1) {
+        continue;
+      }
+
+      const controls = document.createElement("div");
+      controls.className = "viz-carousel-controls";
+      // Portable copy of the settings dropdown's legacy glyph; no 14px icon-package preset matches it.
+      // https://github.com/openai/openai/blob/master/codex/codex-apps/webview/src/icons/chevron.svg
+      controls.innerHTML = `
+      <button type="button" class="viz-carousel-previous cursor-interaction"><i data-lucide="chevron-left" aria-hidden="true"></i></button>
+      <details class="viz-carousel-picker">
+        <summary class="cursor-interaction">
+          <span class="viz-carousel-count tabular-nums"></span>
+          <span class="viz-carousel-name"></span>
+          <svg class="viz-carousel-caret" width="14" height="14" viewBox="0 0 20 21" fill="none" aria-hidden="true" focusable="false">
+            <path d="M15.2793 7.71101C15.539 7.45131 15.961 7.45131 16.2207 7.71101C16.4804 7.97071 16.4804 8.39272 16.2207 8.65242L10.4707 14.4024C10.211 14.6621 9.78902 14.6621 9.52932 14.4024L3.77932 8.65242L3.69436 8.54792C3.52385 8.28979 3.55205 7.93828 3.77932 7.71101C4.00659 7.48374 4.3581 7.45554 4.61623 7.62605L4.72073 7.71101L10 12.9903L15.2793 7.71101Z" fill="currentColor" stroke="currentColor" stroke-width="0.6" />
+          </svg>
+        </summary>
+        <div class="viz-carousel-options"></div>
+      </details>
+      <button type="button" class="viz-carousel-next cursor-interaction"><i data-lucide="chevron-right" aria-hidden="true"></i></button>`;
+      const previous = controls.querySelector(".viz-carousel-previous");
+      const next = controls.querySelector(".viz-carousel-next");
+      const picker = controls.querySelector(".viz-carousel-picker");
+      const summary = picker.querySelector("summary");
+      const count = controls.querySelector(".viz-carousel-count");
+      const name = controls.querySelector(".viz-carousel-name");
+      const options = controls.querySelector(".viz-carousel-options");
+      const status = document.createElement("span");
+      status.className = "sr-only";
+      status.setAttribute("role", "status");
+      status.setAttribute("aria-live", "polite");
+      status.setAttribute("aria-atomic", "true");
+      previous.setAttribute(
+        "aria-label",
+        root.dataset.previousLabel ?? "Previous variant",
+      );
+      next.setAttribute("aria-label", root.dataset.nextLabel ?? "Next variant");
+
+      let active = 0;
+      let mousePointerId = null;
+      let summaryPointerHandled = false;
+      summary.addEventListener("pointerdown", (event) => {
+        summaryPointerHandled =
+          event.pointerType === "mouse" && event.button === 0 && !event.ctrlKey;
+        if (!summaryPointerHandled) {
+          return;
+        }
+        event.preventDefault();
+        summary.focus({ preventScroll: true });
+        picker.open = !picker.open;
+        mousePointerId = picker.open ? event.pointerId : null;
+      });
+      summary.addEventListener("click", (event) => {
+        if (summaryPointerHandled && event.detail > 0) {
+          event.preventDefault();
+        }
+      });
+      const choices = panels.map((panel, index) => {
+        const choice = document.createElement("button");
+        choice.type = "button";
+        choice.className = "cursor-interaction";
+        choice.textContent = panel.dataset.variant;
+        choice.addEventListener("click", () => {
+          select(index);
+          summary.focus();
+        });
+        choice.addEventListener("pointerup", (event) => {
+          if (
+            picker.open &&
+            event.pointerType === "mouse" &&
+            event.button === 0 &&
+            event.pointerId === mousePointerId
+          ) {
+            choice.click();
+          }
+        });
+        options.appendChild(choice);
+        return choice;
+      });
+      const select = (index) => {
+        const changed = active !== index;
+        active = index;
+        panels.forEach((panel, position) => {
+          panel.hidden = position !== active;
+          choices[position].setAttribute(
+            "aria-current",
+            String(position === active),
+          );
+        });
+        root.dataset.activeVariant = panels[active].dataset.variant;
+        count.textContent = `${active + 1} / ${panels.length}`;
+        name.textContent = panels[active].dataset.variant;
+        picker.open = false;
+        mousePointerId = null;
+        if (changed) {
+          status.textContent = `${count.textContent}: ${name.textContent}`;
+        }
+      };
+      previous.addEventListener("click", () =>
+        select((active + panels.length - 1) % panels.length),
+      );
+      next.addEventListener("click", () =>
+        select((active + 1) % panels.length),
+      );
+      picker.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && picker.open) {
+          event.preventDefault();
+          picker.open = false;
+          mousePointerId = null;
+          summary.focus();
+          return;
+        }
+        if (event.altKey || event.ctrlKey || event.metaKey) {
+          return;
+        }
+        const index = choices.indexOf(document.activeElement);
+        let nextIndex;
+        if (event.key === "ArrowDown") {
+          nextIndex = index < 0 ? active : (index + 1) % choices.length;
+        } else if (event.key === "ArrowUp") {
+          nextIndex = index < 0 ? active : (index + choices.length - 1) % choices.length;
+        } else if (picker.open && event.key === "Home") {
+          nextIndex = 0;
+        } else if (picker.open && event.key === "End") {
+          nextIndex = choices.length - 1;
+        } else {
+          return;
+        }
+        event.preventDefault();
+        picker.open = true;
+        choices[nextIndex].focus();
+      });
+      picker.addEventListener("focusout", (event) => {
+        if (!picker.contains(event.relatedTarget)) {
+          picker.open = false;
+          mousePointerId = null;
+        }
+      });
+      const dismiss = (event) => {
+        if (!summary.contains(event.target)) {
+          mousePointerId = null;
+        }
+        if (!picker.contains(event.target)) {
+          picker.open = false;
+        }
+      };
+      const endPointerSelection = () => {
+        mousePointerId = null;
+      };
+      const sizePicker = () => {
+        root.style.setProperty(
+          "--viz-carousel-picker-height",
+          `${picker.open ? options.offsetHeight : 0}px`,
+        );
+      };
+      picker.addEventListener("toggle", sizePicker);
+      window.addEventListener("resize", sizePicker);
+      document.addEventListener("pointerdown", dismiss);
+      document.addEventListener("pointerup", endPointerSelection);
+      document.addEventListener("pointercancel", endPointerSelection);
+      window.addEventListener("blur", endPointerSelection);
+      window.addEventListener(
+        "pagehide",
+        () => {
+          document.removeEventListener("pointerdown", dismiss);
+          document.removeEventListener("pointerup", endPointerSelection);
+          document.removeEventListener("pointercancel", endPointerSelection);
+          window.removeEventListener("blur", endPointerSelection);
+          window.removeEventListener("resize", sizePicker);
+        },
+        { once: true },
+      );
+      root.append(controls, status);
+      select(0);
+    }
+  })();
+</script>
+<script id="codex-visualization-lucide" async="" src="https://unpkg.com/lucide@1.17.0/dist/umd/lucide.js"></script>
+<script>
+(() => {
+  const initialize = () => {
+    globalThis.lucide?.createIcons({ attrs: { width: 16, height: 16 } });
+  };
+  if (globalThis.lucide != null) {
+    initialize();
+    return;
+  }
+  document
+    .getElementById("codex-visualization-lucide")
+    ?.addEventListener("load", initialize, { once: true });
+})();
+</script>
+</body></html>
