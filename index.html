@@ -39,7 +39,7 @@ label{display:block;margin:9px 0}label input:not([type=checkbox]),label select,l
 </head><body>
 <header><strong id="brand">ESPOL</strong><span>Dirección de Sostenibilidad</span></header>
 <main>
-<section id="app"><h1>Calendario de visitas PREC</h1>
+<section id="app"><h1>Calendario de visitas: policia energética</h1>
 <div class="bar"><div class="group"><button id="prev">‹</button><button id="today">Hoy</button><button id="next">›</button><button id="filters">Tipos de edificio</button></div>
 <div class="group"><button id="month">Mes</button><button id="week">Semana</button><button id="day">Día</button></div></div>
 <h2 id="period"></h2><p id="status" role="status"></p><div class="scroll" id="scroll"><div id="grid"></div></div><p class="hint">Registros en este dispositivo.</p></section></main>
@@ -193,7 +193,7 @@ if (Object.keys(data).length) {
     );
     const enlace = document.createElement("a");
     enlace.href = url;
-    enlace.download = "inspecciones_PREC_" + today() + ".csv";
+    enlace.download = "inspecciones_" + today() + ".csv";
     document.body.append(enlace);
     enlace.click();
     enlace.remove();
