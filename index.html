@@ -12,6 +12,29 @@ button,select,input,textarea{font:inherit;color:inherit;border:1px solid #abbac8
 dialog{width:min(95vw,460px);max-height:92dvh;overflow:auto;border:1px solid #adbbc8;border-top:4px solid #233363;border-radius:4px;color:inherit}dialog::backdrop{background:#17283d66}
 label{display:block;margin:9px 0}label input:not([type=checkbox]),label select,label textarea{display:block;width:100%;margin-top:3px}input[type=checkbox]{width:18px;height:18px;vertical-align:middle}.actions{display:flex;justify-content:flex-end;gap:6px;margin-top:12px}.summary{white-space:pre-line;background:#f2f5f8;padding:9px}.hint,small{color:#536477}.hint{font-size:.85rem}#status:empty{display:none}
 @media(max-width:600px){.date{min-height:56px;padding:3px}.date small{font-size:.66rem}.bar{gap:9px}}
+
+.visit-meta{display:grid;gap:5px;background:#edf2fa;border-left:4px solid #222f60;border-radius:6px;padding:12px 14px}
+.visit-meta span,.visit-progress{font-size:.9rem;color:#435168}
+.visit-list{display:grid;gap:8px;margin:10px 0 16px}
+.visit-row{display:flex;align-items:center;gap:10px;text-align:left;min-height:54px;width:100%;padding:10px 12px}
+.visit-row strong{flex:1}
+.visit-saved,.visit-pending{font-size:.8rem;border-radius:12px;padding:4px 8px}
+.visit-saved{color:#135034;background:#e1f3e9}
+.visit-pending{color:#4d5667;background:#eef1f5}
+.visit-arrow{font-size:1.25rem}
+
+.inspection-form{display:grid;gap:16px;margin-top:14px}
+.inspection-section{border:1px solid #d4ddeb;border-radius:8px;padding:12px;min-width:0;margin:0}
+.inspection-section legend{font-weight:650;color:#222f60;padding:0 6px}
+.inspection-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.inspection-fields label{margin:0;min-width:0}
+.inspection-fields .wide{grid-column:1/-1}
+.inspection-fields input:not([type=checkbox]),.inspection-fields textarea{min-height:44px}
+.inspection-fields .check-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px;background:#edf2fa;border-radius:6px;min-height:44px}
+.inspection-fields .check-row input{width:22px;height:22px;flex:none;margin:0}
+.inspection-footer{position:sticky;bottom:0;background:white;padding:8px 0;display:flex;justify-content:flex-end}
+.inspection-footer button{min-height:44px}
+@media(max-width:520px){.inspection-footer button{width:100%}}
 </style>
 </head><body>
 <header><strong id="brand">ESPOL</strong><span>Dirección de Sostenibilidad</span></header>
@@ -133,7 +156,7 @@ async function start(){
   const t=field(b,"Horario",select(slots.filter(t=>(t<720)===(v.base<720)).map(t=>[t,range(t)]),v.time)),p=v.pair.split(" + "),opts=people.map(x=>[x,x]),a=field(b,"Persona 1",select(opts,p[0])),c=field(b,"Persona 2",select(opts,p[1]));
   const go=actions(b,"Revisar",()=>propose(v,+t.value,a.value+" + "+c.value));function check(){go.disabled=a.value===c.value||(+t.value===v.time&&[a.value,c.value].sort().join()===p.slice().sort().join())}a.onchange=c.onchange=t.onchange=check;check()
  }
- const labels=["Responsable de la verificación","Hoja","Fecha","Hora","Edificio","Oficina / Referencia","Cumple horario de referencia","Ajustado a 25 °C o más","Temp encontrada (°C)","Comentarios"];
+ const labels=["Responsable de la verificación","Fecha","Hora","Edificio","Oficina / Referencia","Cumple horario de referencia","Ajustado a 25 °C o más","Temp encontrada (°C)","Comentarios"];
  const api=window.PREC_API; if(api)document.querySelector("#app > .hint").textContent="Repositorio compartido.";
  async function request(path,options){const r=await fetch(api+path,options);if(!r.ok)throw Error("No se pudo acceder al repositorio compartido.");return r.json()}
  async function records(){return api?request(""):state.forms||{}}
@@ -146,28 +169,48 @@ async function start(){
  });$("filters").after(repo);
  repo.before(button("Registrar inspección manual",()=>openForm(null,null)));
  async function open(block){
-  const b=panel(block.code+" · "+block.name);
-  b.append(tag("p","hint",range(block.time)+" · "+block.pair),button("Editar visita",()=>edit(block)),button("Cerrar",close));
-  try{const data=await records();
+  const body=panel(block.name);
+  const meta=tag("div","visit-meta");
+  meta.append(tag("strong","",block.code+" · "+range(block.time)),tag("span","",full(block.d)),tag("span","","Responsables: "+block.pair));
+  const list=tag("div","visit-list"), progress=tag("p","visit-progress","Cargando fichas…");
+  progress.setAttribute("role","status");
+  const footer=tag("div","actions");footer.append(button("Editar visita",()=>edit(block)),button("Cerrar",close));
+  body.append(meta,progress,list,footer);
+  try{
+   const data=await records();
+   let completed=0;
    for(const number of [1,2,3]){
-    const id=block.id.replace(/.1$/,"/"+number);
-    b.append(button("Ficha "+number+" · "+(data[id]?"Guardada":"Pendiente"),()=>openForm({...block,id,number},block)));
+    const id=block.id.replace(/.1$/,"/"+number),saved=Boolean(data[id]);
+    completed+=Number(saved);
+    const row=button("",()=>openForm({...block,id,number},block),"visit-row");
+    row.append(tag("strong","","Ficha "+number),tag("span",saved?"visit-saved":"visit-pending",saved?"Guardada":"Pendiente"),tag("span","visit-arrow","›"));
+    list.append(row);
    }
-  }catch(e){b.append(tag("p","",e.message))}
+   progress.textContent=completed+" de 3 fichas guardadas";
+  }catch(e){progress.textContent=e.message;list.append(button("Reintentar",()=>open(block)))}
  }
  async function openForm(v,block){const manual=!block;const b=panel(manual?"Registrar inspección manual":v.code+" · "+v.name+" · Ficha "+v.number+"/3");b.append(manual?button("Cerrar",close):button("Volver al edificio",()=>open(block)));
   const token=manual?crypto.randomUUID():"";
   try{const saved=manual?{}:(await records())[v.id]||{};
-  const defaults=manual?["","1",today(),stamp().slice(11,16),"","",false,false,"",""]:[v.pair,String(v.number),v.d,clock(v.time),v.code+" · "+v.name,"",false,false,"",""];
-  const types=["text","text","date","time","text","text","checkbox","checkbox","number","textarea"];
-  const f=tag("form");b.append(f);const inputs=labels.map((k,i)=>{const el=tag(types[i]==="textarea"?"textarea":"input");if(types[i]!=="textarea")el.type=types[i];const value=saved[k]??defaults[i];if(el.type==="checkbox")el.checked=value===true;else el.value=value;if(i===8)el.step="any";el.required=i<6;field(f,k,el);return el});
+  const defaults=manual?["",today(),stamp().slice(11,16),"","",false,false,"",""]:[v.pair,v.d,clock(v.time),v.code+" · "+v.name,"",false,false,"",""];
+  const types=["text","date","time","text","text","checkbox","checkbox","number","textarea"];
+  const f=tag("form","inspection-form");b.append(f);
+  const groups=["Datos de la visita","Control de climatización"].map(title=>{
+   const section=tag("fieldset","inspection-section"),grid=tag("div","inspection-fields");
+   section.append(tag("legend","",title),grid);f.append(section);return grid;
+  });
+  const inputs=labels.map((k,i)=>{const el=tag(types[i]==="textarea"?"textarea":"input");if(types[i]!=="textarea")el.type=types[i];const value=saved[k]??defaults[i];if(el.type==="checkbox")el.checked=value===true;else el.value=value;if(i===7)el.step="any";el.required=i<5;field(groups[i<5?0:1],k,el);
+   if(i!==1&&i!==2)el.parentElement.classList.add("wide");
+   if(el.type==="checkbox")el.parentElement.classList.add("check-row");
+   if(el.tagName==="TEXTAREA")el.rows=3;
+   return el});
   if(manual){
-   inputs[2].max=today();
+   inputs[1].max=today();
    const options=tag("datalist");options.id="edificios-manuales";
    catalog.forEach(building=>options.append(new Option(building.code+" · "+building.name)));
-   inputs[4].setAttribute("list",options.id);f.append(options);
+   inputs[3].setAttribute("list",options.id);f.append(options);
   }
-  const go=tag("button","primary","Guardar ficha");f.append(go);
+  const go=tag("button","primary","Guardar ficha"),footer=tag("div","inspection-footer");footer.append(go);f.append(footer);
   f.onsubmit=async e=>{e.preventDefault();go.disabled=true;const r=Object.fromEntries(labels.map((k,i)=>[k,inputs[i].type==="checkbox"?inputs[i].checked:inputs[i].value]));
   const id=manual?r.Fecha+"/manual-"+token+"/0/1":v.id;
   if(manual){if(r.Fecha+"T"+r.Hora>stamp()){b.append(tag("p","","Selecciona la fecha y hora de la inspección ya realizada."));go.disabled=false;return}r.origen="manual"}
