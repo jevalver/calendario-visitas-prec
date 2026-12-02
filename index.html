@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ESPOL: Policía Energética</title>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ESPOL · Visitas PREC</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#203046;background:white;font:16px/1.4 system-ui,Arial,sans-serif}
 header,main{padding:12px clamp(12px,3vw,40px)}header{border-top:4px solid #233363;border-bottom:1px solid #d4dde5;color:#233363;display:flex;align-items:center;gap:16px}header img{width:110px;height:48px;object-fit:contain}
@@ -39,7 +39,7 @@ label{display:block;margin:9px 0}label input:not([type=checkbox]),label select,l
 </head><body>
 <header><strong id="brand">ESPOL</strong><span>Dirección de Sostenibilidad</span></header>
 <main>
-<section id="app"><h1>Calendario de visitas: policia energética</h1>
+<section id="app"><h1>Calendario de visitas PREC</h1>
 <div class="bar"><div class="group"><button id="prev">‹</button><button id="today">Hoy</button><button id="next">›</button><button id="filters">Tipos de edificio</button></div>
 <div class="group"><button id="month">Mes</button><button id="week">Semana</button><button id="day">Día</button></div></div>
 <h2 id="period"></h2><p id="status" role="status"></p><div class="scroll" id="scroll"><div id="grid"></div></div><p class="hint">Registros en este dispositivo.</p></section></main>
@@ -142,15 +142,15 @@ async function start(){
  function filters(){const from=add(today(),1),base=selected(from),set=new Set(base),b=panel("Tipos de edificio");b.append(tag("p","hint","Vigencia desde el "+full(from)));
   const list=tag("div"),impact=tag("p","summary");b.append(list,impact);
   const go=actions(b,"Revisar",()=>{const ids=types.filter(t=>set.has(t));confirmBox("¿Cambiar los tipos de edificio?",ids.join(" · "),"",()=>{})});
-  go.onclick=()=>{const ids=types.filter(t=>set.has(t));confirmBox("¿Cambiar los tipos de edificio?",ids.join(" · "),()=>confirmBox("¿Reprogramar las visitas?","Desde el "+full(from)+". Se conservan las visitas de hoy y anteriores.",()=>{
-   if(from!==add(today(),1)){filters();return}if(save({...state,changes:{...state.changes,[from]:ids}})){close();cursor=from<epoch?epoch:from;draw()}
+  go.onclick=()=>{const ids=types.filter(t=>set.has(t));confirmBox("¿Cambiar los tipos de edificio?",ids.join(" · "),()=>confirmBox("¿Reprogramar las visitas?","Desde el "+full(from)+". Se conservan las visitas de hoy y anteriores.",async()=>{
+   if(from!==add(today(),1)){filters();return}if(await saveCalendar("changes",from,ids)){close();cursor=from<epoch?epoch:from;draw()}
   }))};
   function update(){const n=pool([...set]).length;impact.textContent=n+" edificios medidos";go.disabled=n<2||(set.size===base.length&&base.every(t=>set.has(t)))}
   types.forEach(t=>{const l=tag("label"),c=tag("input");c.type="checkbox";c.checked=set.has(t);c.onchange=()=>{if(c.checked)set.add(t);else set.delete(t);update()};l.append(c,document.createTextNode(" "+t));list.append(l)});update()
  }
  function propose(v,t,pair){const overlaps=(plan.get(v.d)||[]).filter(x=>x.id!==v.id&&x.time===t);
   const text=[v.code+" · "+v.name,full(v.d),range(v.time)+" → "+range(t),v.pair+" → "+pair,...overlaps.map(x=>"Coincide con "+x.code+" · "+x.pair)].join("\n");
-  confirmBox("¿Guardar el cambio en esta visita?",text,()=>{if(save({...state,edits:{...state.edits,[v.id]:{time:t,pair}}})){close();draw();$("status").textContent="Visita actualizada."}})
+  confirmBox("¿Guardar el cambio en esta visita?",text,async()=>{if(await saveCalendar("edits",v.id,{time:t,pair})){close();draw();$("status").textContent="Visita actualizada."}})
  }
  function edit(v){const b=panel("Editar visita");b.append(tag("p","hint",v.code+" · "+v.name+" · "+full(v.d)));
   const t=field(b,"Horario",select(slots.filter(t=>(t<720)===(v.base<720)).map(t=>[t,range(t)]),v.time)),p=v.pair.split(" + "),opts=people.map(x=>[x,x]),a=field(b,"Persona 1",select(opts,p[0])),c=field(b,"Persona 2",select(opts,p[1]));
@@ -159,47 +159,56 @@ async function start(){
  const labels=["Responsable de la verificación","Fecha","Hora","Edificio","Oficina / Referencia","Cumple horario de referencia","Ajustado a 25 °C o más","Temp encontrada (°C)","Comentarios"];
  const api=window.PREC_API; if(api)document.querySelector("#app > .hint").textContent="Repositorio compartido.";
  async function request(path,options){const r=await fetch(api+path,options);if(!r.ok)throw Error("No se pudo acceder al repositorio compartido.");return r.json()}
+ const calendarURL=api?new URL("/calendario",api):null;
+ let pending=false,revision=0;
+ async function syncCalendar(){
+  if(!calendarURL||pending)return;
+  const version=++revision;
+  try{
+   const response=await fetch(calendarURL,{cache:"no-store"});
+   if(!response.ok)throw Error();
+   const shared=await response.json();
+   if(version!==revision||pending)return;
+   if(JSON.stringify([state.changes,state.edits])!==JSON.stringify([shared.changes,shared.edits])){
+    state={...state,...shared};draw();
+   }
+   document.querySelector("#app > .hint").textContent="Calendario y fichas compartidos.";
+  }catch{
+   document.querySelector("#app > .hint").textContent="No se pudo sincronizar el calendario.";
+  }
+ }
+ async function saveCalendar(kind,id,value){
+  if(!calendarURL||pending)return false;
+  pending=true;revision++;
+  try{
+   const response=await fetch(calendarURL,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind,id,value})});
+   if(!response.ok)throw Error();
+   state={...state,...await response.json()};
+   return true;
+  }catch{
+   $("status").textContent="No se pudo guardar el cambio en el calendario compartido.";
+   return false;
+  }finally{pending=false;void syncCalendar()}
+ }
  async function records(){return api?request(""):state.forms||{}}
  const repo=button("Repositorio de fichas",async()=>{
   const b=panel("Repositorio de fichas");b.append(button("Cerrar",close));
   try{const data=await records();if(!Object.keys(data).length)b.append(tag("p","","Sin fichas registradas."));
-if (Object.keys(data).length) {
-  b.append(button("Descargar CSV", () => {
-    const columnas = [...labels, "Origen"];
-
-    function celda(valor) {
-      let texto = typeof valor === "boolean"
-        ? (valor ? "Sí" : "No")
-        : String(valor ?? "");
-
-      // Trata como texto las celdas que Excel podría interpretar como fórmulas.
-      if (/^\s*[=+@-]/.test(texto) && !/^-?\d+(?:[.,]\d+)?$/.test(texto)) {
-        texto = "'" + texto;
-      }
-      return '"' + texto.replace(/"/g, '""') + '"';
-    }
-
-    const filas = Object.values(data).map(ficha => [
-      ...labels.map(campo => ficha[campo]),
-      ficha.origen === "manual" ? "Manual" : "Programada"
-    ]);
-
-    const csv = [columnas, ...filas]
-      .map(fila => fila.map(celda).join(";"))
-      .join("\r\n");
-
-    const url = URL.createObjectURL(
-      new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" })
-    );
-    const enlace = document.createElement("a");
-    enlace.href = url;
-    enlace.download = "inspecciones_" + today() + ".csv";
-    document.body.append(enlace);
-    enlace.click();
-    enlace.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
-  }, "primary"));
-}     
+   if(Object.keys(data).length)b.append(button("Descargar CSV",()=>{
+    const cell=value=>{
+     let text=typeof value==="boolean"?(value?"Sí":"No"):String(value??"");
+     if(/^\s*[=+@-]/u.test(text)&&! /^-?\d+(?:[.,]\d+)?$/.test(text))text="'"+text;
+     return '"'+text.replace(/"/g,'""')+'"';
+    };
+    const rows=[[...labels,"Origen"],...Object.values(data).map(r=>[
+     ...labels.map(label=>r[label]),r.origen==="manual"?"Manual":"Programada"
+    ])];
+    const csv=rows.map(row=>row.map(cell).join(";")).join("\r\n");
+    const url=URL.createObjectURL(new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"}));
+    const link=tag("a");link.href=url;link.download="inspecciones_PREC_"+today()+".csv";
+    document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),10000);
+   },"primary"));
    for(const [id,r] of Object.entries(data).sort()){const item=tag("details");item.append(tag("summary","",r.Fecha+" · "+r.Hora+" · "+r.Edificio+(r.origen==="manual"?" · Inspección manual":" · Ficha "+id.split("/").pop())));for(const k of labels)item.append(tag("p","",k+": "+(r[k]??"")));b.append(item)}
    for(const list of Object.values(state.records||{}))for(const r of list)b.append(tag("p","", "Registro anterior · "+Object.values(r).join(" · ")));
   }catch(e){b.append(tag("p","",e.message))}
@@ -273,7 +282,13 @@ if (Object.keys(data).length) {
  }
  function nav(n){cursor=view==="month"?month(cursor,n):add(cursor,n*(view==="week"?7:1));draw()}
  $("prev").onclick=()=>nav(-1);$("next").onclick=()=>nav(1);$("today").onclick=()=>{cursor=today();draw()};["month","week","day"].forEach(k=>$(k).onclick=()=>{view=k;draw()});$("filters").onclick=filters;
- window.addEventListener("storage",e=>{if(e.key===key&&e.newValue){state=JSON.parse(e.newValue);close();draw()}});draw();
+ if(calendarURL){
+  state={...state,edits:{},changes:{}};
+  await syncCalendar();
+  setInterval(syncCalendar,15000);
+  window.addEventListener("focus",syncCalendar);
+ }
+ draw();
 }
 </script>
 </body></html>
