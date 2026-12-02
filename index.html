@@ -312,12 +312,12 @@ async function start(){
    presets.append(control);return [value,control];
   });
   const origin=field(filters,"Tipo de inspección",select([["all","Todas las inspecciones"],["scheduled","Programadas"],["manual","Manuales"]],"all"));
+  const building=field(filters,"Edificio",select([["","Todos los edificios"]],""));
   const current=today(),first=month(current);
   function dateField(label,type,value){
    const input=tag("input");input.type=type;input.value=value;field(filters,label,input);return input;
   }
   const from=dateField("Desde","date",first),to=dateField("Hasta","date",current);
-  const building=field(filters,"Edificio",select([["","Todos los edificios"]],""));
   const reset=button("Restablecer",()=>{
    period="current";origin.value="all";building.value="";
    from.value=first;to.value=current;render();
