@@ -209,7 +209,7 @@ async function start(){
     document.body.append(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(url),10000);
    },"primary"));
-   for(const [id,r] of Object.entries(data).sort()){const item=tag("details");item.append(tag("summary","",r.Fecha+" · "+r.Hora+" · "+r.Edificio+(r.origen==="manual"?" · Inspección manual":" · Ficha "+id.split("/").pop())));for(const k of labels)item.append(tag("p","",k+": "+(r[k]??"")));b.append(item)}
+   for(const [id,r] of Object.entries(data).sort(([,a],[,b]) =>`${b.Fecha ?? ""}T${b.Hora ?? ""}`.localeCompare(`${a.Fecha ?? ""}T${a.Hora ?? ""}`))){const item=tag("details");item.append(tag("summary","",r.Fecha+" · "+r.Hora+" · "+r.Edificio+(r.origen==="manual"?" · Inspección manual":" · Ficha "+id.split("/").pop())));for(const k of labels)item.append(tag("p","",k+": "+(r[k]??"")));b.append(item)}
    for(const list of Object.values(state.records||{}))for(const r of list)b.append(tag("p","", "Registro anterior · "+Object.values(r).join(" · ")));
   }catch(e){b.append(tag("p","",e.message))}
  });$("filters").after(repo);
