@@ -84,6 +84,9 @@ dialog.results-dialog{width:min(900px,94vw);max-width:94vw}
 .prec-responsibles input{width:18px;height:18px;margin:0}
 .inspection-fields > fieldset.wide{grid-column:1/-1}
 .inspection-form [role="alert"]:empty{display:none}
+
+button.results-launch{background:#17356a;color:#fff;border-color:#17356a;font-weight:700;padding-inline:16px}
+button.results-launch:hover{background:#245cad;border-color:#245cad}
 </style>
 </head><body>
 <header><strong id="brand">ESPOL</strong><span>Dirección de Sostenibilidad</span></header>
@@ -282,22 +285,21 @@ async function start(){
   let period="current";
   const presets=tag("div","results-presets");
   presets.setAttribute("role","group");presets.setAttribute("aria-label","Periodo");
-  const choices=[["current","Este mes"],["previous","Mes anterior"],["month","Otro mes"],["range","Rango"]];
+  const choices=[["current","Este mes"],["previous","Mes anterior"],["range","Rango de fechas"]];
   const periodButtons=choices.map(([value,label])=>{
    const control=button(label,()=>{period=value;render()});
    presets.append(control);return [value,control];
   });
-  const origin=field(filters,"Origen",select([["all","Todos los orígenes"],["scheduled","Programadas"],["manual","Manuales"]],"all"));
+  const origin=field(filters,"Tipo de inspección",select([["all","Todas las inspecciones"],["scheduled","Programadas"],["manual","Manuales"]],"all"));
   const current=today(),first=month(current);
   function dateField(label,type,value){
    const input=tag("input");input.type=type;input.value=value;field(filters,label,input);return input;
   }
-  const monthInput=dateField("Mes","month",first.slice(0,7));
   const from=dateField("Desde","date",first),to=dateField("Hasta","date",current);
   const building=field(filters,"Edificio",select([["","Todos los edificios"]],""));
   const reset=button("Restablecer",()=>{
    period="current";origin.value="all";building.value="";
-   monthInput.value=first.slice(0,7);from.value=first;to.value=current;render();
+   from.value=first;to.value=current;render();
   });
   const footer=tag("div","actions");footer.append(reset,button("Cerrar",close));
   const status=tag("p","hint","Consultando fichas…");status.setAttribute("role","status");
@@ -314,15 +316,13 @@ async function start(){
   const yes=value=>value===true||value==="Sí";
   const no=value=>value===false||value==="No";
   function render(){
-   const custom=period==="range",chosen=period==="month";
+   const custom=period==="range";
    for(const [value,control] of periodButtons)control.setAttribute("aria-pressed",String(value===period));
    reset.hidden=period==="current"&&origin.value==="all"&&!building.value;
    from.parentElement.hidden=to.parentElement.hidden=!custom;
-   monthInput.parentElement.hidden=!chosen;
    if(!recordsData)return;
    output.replaceChildren();
-   const start=custom?from.value:chosen?(monthInput.value?monthInput.value+"-01":""):
-    period==="previous"?month(first,-1):first;
+   const start=custom?from.value:period==="previous"?month(first,-1):first;
    const end=custom?to.value:start?add(month(start,1),-1):"";
    if(!start||!end||start>end){status.textContent="Selecciona un periodo válido.";return}
    const rows=recordsData.filter(r=>r.Fecha>=start&&r.Fecha<=end&&
@@ -341,9 +341,9 @@ async function start(){
     }
     cards.append(item);
    }
-   card("Fichas registradas",rows.length,rows.filter(r=>r.origen==="manual").length+" manuales");
+   card("Inspecciones registradas",rows.length,rows.filter(r=>r.origen==="manual").length+" manuales");
    card("Edificios inspeccionados",new Set(rows.map(buildingKey).filter(Boolean)).size,"");
-   for(const [field,label] of [[labels[5],"Cumplimiento de horario"],[labels[6],"Ajuste a 25 °C o más"]]){
+   for(const [field,label] of [[labels[5],"Inspecciones que cumplen el horario"],[labels[6],"Inspecciones con ajuste a 25 °C o más"]]){
     const passed=rows.filter(r=>yes(r[field])).length;
     const evaluated=passed+rows.filter(r=>no(r[field])).length;
     const rate=evaluated?Math.round(passed/evaluated*100):undefined;
@@ -373,7 +373,7 @@ async function start(){
     const key=buildingKey(row);
     if(key&&[labels[5],labels[6]].some(field=>no(row[field])))issues.set(key,(issues.get(key)||0)+1);
    }
-   const follow=tag("section","prec-result-chart");follow.append(tag("h3","","Edificios para seguimiento"));
+   const follow=tag("section","prec-result-chart");follow.append(tag("h3","","Edificios con más incumplimientos"));
    const ranking=[...issues].sort(([a,x],[b,y])=>y-x||a.localeCompare(b)).slice(0,5);
    if(!ranking.length)follow.append(tag("p","hint","Sin incumplimientos registrados."));
    for(const [key,count] of ranking){
@@ -381,10 +381,10 @@ async function start(){
     fill.style.width=100*count/ranking[0][1]+"%";track.append(fill);track.setAttribute("aria-hidden","true");
     line.append(tag("span","",buildingName(key)),tag("strong","",String(count)),track);follow.append(line);
    }
-   if(ranking.length)follow.append(tag("p","hint","Incumplimientos de horario o ajuste."));
+   if(ranking.length)follow.append(tag("p","hint","Número de fichas con incumplimiento de horario o ajuste de temperatura."));
    charts.append(follow);
   }
-  for(const input of [origin,monthInput,from,to,building])input.onchange=render;
+  for(const input of [origin,from,to,building])input.onchange=render;
   render();
   try{
    recordsData=Object.entries(await records()).filter(([id,r])=>!state.cancelled?.[id]&&/^\d{4}-\d{2}-\d{2}$/.test(r.Fecha)).map(([,r])=>r);
@@ -416,7 +416,7 @@ async function start(){
    for(const [id,r] of fichasOrdenadas){const item=tag("details");item.append(tag("summary","",r.Fecha+" · "+r.Hora+" · "+r.Edificio+(r.origen==="manual"?" · Inspección manual":" · Ficha "+id.split("/").pop())+(state.cancelled?.[id]?" · No realizada":"")));for(const k of labels)item.append(tag("p","",k+": "+(r[k]??"")));photoControl(item,id,r);b.append(item)}
    for(const list of Object.values(state.records||{}))for(const r of list)b.append(tag("p","", "Registro anterior · "+Object.values(r).join(" · ")));
   }catch(e){b.append(tag("p","",e.message))}
- });$("filters").after(repo);repo.after(button("Resultados",stats));
+ });$("filters").after(repo);repo.after(button("Resultados",stats,"primary results-launch"));
  repo.before(button("Registrar inspección manual",()=>openForm(null,null)));
  function cancelVisit(id){
   confirmBox("¿Retirar la visita del calendario?","Confirma que esta visita no se realizó.",async()=>{
