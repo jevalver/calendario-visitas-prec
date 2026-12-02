@@ -271,6 +271,11 @@ async function start(){
   }finally{pending=false;void syncCalendar()}
  }
  async function records(){return api?request(""):state.forms||{}}
+ function recordWasCancelled(id){
+  const visitId=id.replace(/\/[123]$/,"/1");
+  return Boolean(state.cancelled?.[id]||state.cancelled?.[visitId]);
+ }
+
  function deleteRecord(id,record){
   const box=panel("¿Estás seguro de eliminar esta ficha?");
   box.append(tag("p","summary",[record.Edificio,record.Fecha,record.Hora,
@@ -363,9 +368,10 @@ async function start(){
    const start=custom?from.value:period==="previous"?month(first,-1):first;
    const end=custom?to.value:start?add(month(start,1),-1):"";
    if(!start||!end||start>end){status.textContent="Selecciona un periodo válido.";return}
-   const rows=recordsData.filter(r=>r.Fecha>=start&&r.Fecha<=end&&
+   const matching=recordsData.filter(([,r])=>r.Fecha>=start&&r.Fecha<=end&&
     (!building.value||buildingKey(r)===building.value)&&
     (origin.value==="all"||(origin.value==="manual")===(r.origen==="manual")));
+   const rows=matching.map(([,r])=>r);
    status.textContent="";
    if(!rows.length){output.append(tag("p","","Sin fichas para esta selección."));return}
    const cards=tag("div","prec-kpis");
@@ -421,12 +427,33 @@ async function start(){
    }
    if(ranking.length)follow.append(tag("p","hint","Número de fichas con incumplimiento de horario o ajuste de temperatura."));
    charts.append(follow);
+   if(building.value){
+    const section=tag("section","prec-result-chart");section.append(tag("h3","","Fichas del edificio"));
+    const sorted=[...matching].sort(([,a],[,b])=>
+     ((b.Fecha||"")+"T"+(b.Hora||"")).localeCompare((a.Fecha||"")+"T"+(a.Hora||"")));
+    for(const [id,r] of sorted){
+     const item=tag("details","repo-card"),summary=tag("summary","repo-summary"),meta=tag("span","repo-meta");
+     const manual=r.origen==="manual";
+     meta.append(tag("span","",full(r.Fecha)+" · "+(r.Hora||"Sin hora")),
+      tag("span",manual?"repo-badge aleatoria":"repo-badge",manual?"Aleatoria":"Ficha "+id.split("/").pop()));
+     if(r.tieneFoto||r.foto)meta.append(tag("span","repo-badge","Con foto"));
+     summary.append(tag("strong","",r["Oficina / Referencia"]||r.Edificio),meta);
+     const content=tag("div","repo-details"),fields=tag("dl","repo-fields");
+     for(const key of labels){
+      const value=r[key];
+      fields.append(tag("dt","",key),tag("dd","",typeof value==="boolean"?(value?"Sí":"No"):String(value??"—")));
+     }
+     content.append(fields);photoControl(content,id,r);
+     item.append(summary,content);section.append(item);
+    }
+    output.append(section);
+   }
   }
   for(const input of [origin,from,to,building])input.onchange=render;
   render();
   try{
-   recordsData=Object.entries(await records()).filter(([id,r])=>!state.cancelled?.[id]&&/^\d{4}-\d{2}-\d{2}$/.test(r.Fecha)).map(([,r])=>r);
-   const keys=[...new Set(recordsData.map(buildingKey).filter(Boolean))].sort();
+   recordsData=Object.entries(await records()).filter(([id,r])=>!recordWasCancelled(id)&&/^\d{4}-\d{2}-\d{2}$/.test(r.Fecha));
+   const keys=[...new Set(recordsData.map(([,r])=>buildingKey(r)).filter(Boolean))].sort();
    for(const key of keys)building.add(new Option(buildingName(key),key));
    render();
   }catch(e){status.textContent=e.message}
@@ -435,7 +462,7 @@ async function start(){
   const b=panel("Repositorio de fichas");
   const toolbar=tag("div","repo-toolbar");
   b.append(toolbar);toolbar.append(button("Cerrar",close));
-  try{const data=await records();if(!Object.keys(data).length)b.append(tag("p","","Sin fichas registradas."));
+  try{const data=Object.fromEntries(Object.entries(await records()).filter(([id])=>!recordWasCancelled(id)));if(!Object.keys(data).length)b.append(tag("p","","Sin fichas registradas."));
    if(Object.keys(data).length)toolbar.prepend(button("Descargar CSV",()=>{
     const cell=value=>{
      let text=typeof value==="boolean"?(value?"Sí":"No"):String(value??"");
@@ -472,7 +499,6 @@ async function start(){
       const meta=tag("span","repo-meta"),manual=r.origen==="manual";
       meta.append(tag("span","",r.Hora||"Sin hora"),
        tag("span",manual?"repo-badge aleatoria":"repo-badge",manual?"Aleatoria":"Ficha "+id.split("/").pop()));
-      if(state.cancelled?.[id])meta.append(tag("span","repo-badge","No realizada"));
       summary.append(tag("strong","",r.Edificio||"Sin edificio"),meta);
       const content=tag("div","repo-details"),fields=tag("dl","repo-fields");
       for(const key of labels){
@@ -492,7 +518,7 @@ async function start(){
  });$("filters").after(repo);repo.after(button("Resultados",stats,"primary results-launch"));
  repo.before(button("Registrar inspección",()=>openForm(null,null)));
  function cancelVisit(id){
-  confirmBox("¿Retirar la visita del calendario?","Confirma que esta visita no se realizó.",async()=>{
+  confirmBox("¿Retirar la visita del calendario?","Confirma que esta visita no se realizó. Sus fichas se retirarán también del repositorio, el CSV y los resultados.",async()=>{
    if(await saveCalendar("cancelled",id,true)){close();draw();$("status").textContent="Visita retirada del calendario."}
   });
  }
