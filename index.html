@@ -369,6 +369,15 @@ async function start(){
   });
   parent.append(control);
  }
+ function appendCompliance(meta,r){
+  for(const [label,value] of [["Temperatura",r[labels[6]]],["Horario",r[labels[5]]]]){
+   const status=norm(value);
+   const passed=value===true||status==="SI";
+   const failed=value===false||status==="NO";
+   meta.append(tag("span","repo-badge "+(passed?"repo-pass":failed?"repo-fail":"repo-unknown"),
+    label+": "+(passed?"Cumple":failed?"No cumple":"Sin dato")));
+  }
+ }
  async function stats(){
   const box=panel("Resultados"),filters=tag("div","results-filters"),output=tag("div","prec-stats");
   let period="current";
@@ -489,6 +498,7 @@ async function start(){
      const manual=r.origen==="manual";
      meta.append(tag("span","",full(r.Fecha)+" · "+(r.Hora||"Sin hora")),
       tag("span",manual?"repo-badge aleatoria":"repo-badge",manual?"Aleatoria":"Ficha "+id.split("/").pop()));
+     appendCompliance(meta,r);
      if(r.tieneFoto||r.foto)meta.append(tag("span","repo-badge","Con foto"));
      summary.append(tag("strong","",r["Oficina / Referencia"]||r.Edificio),meta);
      const content=tag("div","repo-details"),fields=tag("dl","repo-fields");
@@ -552,13 +562,7 @@ async function start(){
       const meta=tag("span","repo-meta"),manual=r.origen==="manual";
       meta.append(tag("span","",r.Hora||"Sin hora"),
        tag("span",manual?"repo-badge aleatoria":"repo-badge",manual?"Aleatoria":"Ficha "+id.split("/").pop()));
-      for(const [label,value] of [["Temperatura",r[labels[6]]],["Horario",r[labels[5]]]]){
-       const status=norm(value);
-       const passed=value===true||status==="SI";
-       const failed=value===false||status==="NO";
-       meta.append(tag("span","repo-badge "+(passed?"repo-pass":failed?"repo-fail":"repo-unknown"),
-        label+": "+(passed?"Cumple":failed?"No cumple":"Sin dato")));
-      }
+      appendCompliance(meta,r);
       summary.append(tag("strong","",r.Edificio||"Sin edificio"),meta);
       const content=tag("div","repo-details"),fields=tag("dl","repo-fields");
       for(const key of labels){
