@@ -288,7 +288,7 @@ async function start(){
   confirmBox("¿Guardar el cambio en esta visita?",text,async()=>{if(await saveCalendar("edits",v.id,{time:t,pair})){close();draw();$("status").textContent="Visita actualizada."}})
  }
  function edit(v){const b=panel("Editar visita");b.append(tag("p","hint",v.code+" · "+v.name+" · "+full(v.d)));
-  const t=field(b,"Horario",select(slots.filter(t=>(t<720)===(v.base<720)).map(t=>[t,range(t)]),v.time)),p=v.pair.split(" + "),opts=people.map(x=>[x,x]),a=field(b,"Persona 1",select(opts,p[0])),c=field(b,"Persona 2",select(opts,p[1]));
+  const t=field(b,"Horario",select(slots.map(t=>[t,range(t)]),v.time)),p=v.pair.split(" + "),opts=people.map(x=>[x,x]),a=field(b,"Persona 1",select(opts,p[0])),c=field(b,"Persona 2",select(opts,p[1]));
   const go=actions(b,"Revisar",()=>propose(v,+t.value,a.value+" + "+c.value));function check(){go.disabled=a.value===c.value||(+t.value===v.time&&[a.value,c.value].sort().join()===p.slice().sort().join())}a.onchange=c.onchange=t.onchange=check;check()
  }
  const labels=["Responsable de la verificación","Fecha","Hora","Edificio","Oficina / Referencia","Cumple horario de referencia","Ajustado a 25 °C o más","Temp encontrada (°C)","Comentarios"];
@@ -707,7 +707,7 @@ async function start(){
   let drag=null,target=null,frame=0;
   function highlight(){
    const cell=document.elementFromPoint(drag.x,drag.y)?.closest(".cell[data-t]");
-   const next=cell&&cell.dataset.d===v.d&&(+cell.dataset.t<720)===(v.base<720)&&+cell.dataset.t!==v.time?cell:null;
+   const next=cell&&cell.dataset.d===v.d&&+cell.dataset.t!==v.time?cell:null;
    if(next===target)return;
    target?.classList.remove("target");target=next;target?.classList.add("target");
   }
