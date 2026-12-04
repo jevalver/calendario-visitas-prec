@@ -154,7 +154,6 @@ header .espol-logo-frame img{position:absolute;width:145%;height:auto;max-width:
 .repo-badge.repo-fail{background:#fbe9e7;color:#982b23}
 .repo-badge.repo-unknown{background:#edf0f4;color:#49596d}
 
-.grip-text{display:none}
 .card.is-moving{outline:2px solid #315a9f;outline-offset:-2px}
 .cell.target{background:#dcebe2;outline:2px solid #39755b;outline-offset:-2px}
 @media(pointer:coarse){
@@ -163,7 +162,6 @@ header .espol-logo-frame img{position:absolute;width:145%;height:auto;max-width:
   margin:2px;background:#f8fbff;color:#234475;border:1px solid #9cb3d5;border-radius:5px;
   font-size:.75rem;font-weight:650;user-select:none;-webkit-user-select:none
  }
- .grip-text{display:inline;margin-left:4px}
 }
 </style>
 </head><body>
@@ -703,7 +701,7 @@ async function start(){
  }
  function grip(v){
   const handle=button("",event=>{if(event.detail===0)edit(v)},"handle");
-  handle.append(tag("span","grip-symbol","⠿"),tag("span","grip-text","Mover"));
+  handle.append(tag("span","grip-symbol","⠿"));
   handle.setAttribute("aria-label","Mover o cambiar hora de "+v.code);
   const scroll=$("scroll");
   let drag=null,target=null,frame=0;
